@@ -1,0 +1,219 @@
+---
+import Site from '@/layouts/Site.astro';
+
+const specs = [
+  { label: '系统', value: 'Arch Linux' },
+  { label: '窗口', value: 'Niri · Shorin-Niri' },
+  { label: '顶栏', value: 'DMS' },
+  { label: '终端', value: 'Kitty' },
+  { label: '编辑', value: 'Neovim' },
+  { label: '实验', value: 'KDE Plasma 6' },
+];
+
+const tree = [
+  { path: 'niri/config.kdl', note: '布局、输入、窗口规则' },
+  { path: 'niri/binds.kdl', note: '键盘优先的导航' },
+  { path: 'kitty/kitty.conf', note: '字体、配色、透明度' },
+  { path: 'neovim/init.lua', note: '编辑器与 LSP' },
+  { path: 'plasma/notes.md', note: '视觉实验记录' },
+  { path: 'wallpapers/', note: '图片来源与取色' },
+];
+---
+
+<Site title="案头 · 换行" description="知遥的桌面：Arch Linux、Niri、Kitty 与 KDE Plasma。">
+  <article class="desk">
+    <header class="desk__head">
+      <p class="desk__meta">
+        <span>案头</span>
+        <span aria-hidden="true">·</span>
+        <span>第〇〇六卷</span>
+      </p>
+
+      <h1 class="desk__title">案头</h1>
+      <p class="desk__lede">
+        桌面也是长期维护的软件。<br />
+        把每天要用的工具、快捷键和信息层级，整理成一套可维护的系统。
+      </p>
+    </header>
+
+    <div class="desk__body">
+      <dl class="desk__spec">
+        {specs.map((spec) => (
+          <div>
+            <dt>{spec.label}</dt>
+            <dd>{spec.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section class="desk__section">
+        <h2>配置</h2>
+        <ul>
+          {tree.map((item) => (
+            <li>
+              <span class="desk__path">{item.path}</span>
+              <span class="desk__note">{item.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="desk__section">
+        <h2>取舍</h2>
+        <p>
+          不是把桌面做成一张壁纸，而是把每天要用的工具、快捷键和信息层级整理成一套可维护的系统。好看的桌面应该退到内容后面。
+        </p>
+        <p class="desk__pending">桌面截图与交互预览还在整理。</p>
+      </section>
+
+      <span class="seal desk__seal" aria-hidden="true">换</span>
+    </div>
+  </article>
+</Site>
+
+<style>
+  .desk {
+    padding-block: clamp(2.5rem, 7vh, 5rem) 0;
+  }
+
+  .desk__head,
+  .desk__body {
+    width: min(calc(100% - 2 * var(--gutter)), 38rem);
+    margin-inline: auto;
+  }
+
+  .desk__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+  }
+
+  .desk__title {
+    margin-top: clamp(1.8rem, 5vh, 3rem);
+    font-size: clamp(3.2rem, 7vw, 5rem);
+    line-height: 1;
+    letter-spacing: 0.12em;
+  }
+
+  .desk__lede {
+    margin-top: 1.4rem;
+    color: var(--ink-2);
+    font-size: var(--text-md);
+    line-height: 2.05;
+  }
+
+  .desk__body {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .desk__spec {
+    margin: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .desk__spec > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .desk__spec > div:first-child {
+    border-top: 0;
+  }
+
+  .desk__spec dt {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+  }
+
+  .desk__spec dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--text-base);
+  }
+
+  .desk__section {
+    margin-top: clamp(2.2rem, 5vh, 3rem);
+  }
+
+  .desk__section h2 {
+    font-size: 1.35rem;
+    letter-spacing: 0.06em;
+  }
+
+  .desk__section h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: 0.55em;
+    background: var(--cinnabar);
+    vertical-align: 0.35em;
+  }
+
+  .desk__section p {
+    margin-top: 0.7rem;
+    color: var(--ink-2);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+  }
+
+  .desk__section ul {
+    margin-top: 0.7rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .desk__section li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .desk__path {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink);
+  }
+
+  .desk__note {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+  }
+
+  .desk__pending {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+  }
+
+  .desk__seal {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    .desk__title {
+      font-size: clamp(2.8rem, 16vw, 4rem);
+    }
+
+    .desk__section li {
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+  }
+</style>

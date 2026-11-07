@@ -1,0 +1,255 @@
+---
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const links = [
+  { href: '/blog/', label: '目次' },
+  { href: '/rice/', label: '案头' },
+  { href: '/about/', label: '自述' },
+];
+
+const themes = [
+  { id: 'xuanzhi', label: '宣纸' },
+  { id: 'qingci', label: '青瓷' },
+  { id: 'xuanmo', label: '玄墨' },
+];
+---
+
+<nav class="nav-wrap" aria-label="主导航">
+  <a class="nav__brand glass glass--nav glass--live" href="/">换行</a>
+
+  <div class="nav__controls glass glass--nav glass--live">
+    <ul class="nav__links">
+      {links.map((link) => (
+        <li>
+          <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="nav__themes" role="group" aria-label="配色">
+      {themes.map((theme) => (
+        <button
+          type="button"
+          class="theme"
+          data-set-theme={theme.id}
+          aria-label={`切换为${theme.label}配色`}
+          aria-pressed={theme.id === 'xuanzhi' ? 'true' : 'false'}
+        >
+          <span class={`theme__dot theme__dot--${theme.id}`} aria-hidden="true"></span>
+          <span class="theme__name">{theme.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <button class="nav__menu" type="button" data-menu aria-expanded="false" aria-controls="nav-panel">
+      菜单
+    </button>
+  </div>
+
+  <div class="nav-panel" id="nav-panel" hidden>
+    <ul>
+      {links.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(calc(100% - 2 * var(--gutter)), var(--shell));
+    margin-inline: auto;
+    padding-top: 12px;
+  }
+
+  /* 顶部纸边：挡住从浮层上方漏出的滚动内容。 */
+  .nav-wrap::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 12px;
+    background: var(--paper);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .nav__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.9rem;
+    padding: 0 1.05rem;
+    font-size: 1.0625rem;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .nav__controls {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.8vw, 1.5rem);
+    min-height: 2.9rem;
+    padding: 0.3rem 0.4rem 0.3rem 1.1rem;
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.2vw, 2rem);
+  }
+
+  .nav__links a {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    transition: color var(--dur) var(--ease);
+  }
+
+  .nav__links a:hover,
+  .nav__links a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .nav__links a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.1rem;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--cinnabar);
+    transform: translateX(-50%);
+  }
+
+  .nav__themes {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.15rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+
+  .theme {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.55rem;
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+
+  .theme:hover,
+  .theme[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  .theme[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+  }
+
+  .theme__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 24%, transparent);
+  }
+
+  .theme__dot--xuanzhi {
+    background: var(--swatch-xuanzhi);
+  }
+
+  .theme__dot--qingci {
+    background: var(--swatch-qingci);
+  }
+
+  .theme__dot--xuanmo {
+    background: var(--swatch-xuanmo);
+  }
+
+  .nav__menu {
+    display: none;
+    padding: 0.4rem 0.55rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  .nav-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 50%;
+    width: 100%;
+    padding: 0.5rem;
+    transform: translateX(-50%);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 48px -32px var(--glass-shadow);
+  }
+
+  .nav-panel a {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: var(--text-base);
+  }
+
+  .nav-panel a:hover {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+
+  @media (max-width: 760px) {
+    .nav__links {
+      display: none;
+    }
+
+    .nav__menu {
+      display: block;
+    }
+
+    .nav__controls {
+      gap: 0.4rem;
+      padding-left: 0.5rem;
+    }
+
+    .nav__brand {
+      padding: 0 0.8rem;
+    }
+
+    .theme {
+      padding: 0.38rem;
+    }
+
+    .theme__name {
+      display: none;
+    }
+
+    .theme[aria-pressed='true'] .theme__name {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 761px) {
+    .nav-panel {
+      display: none;
+    }
+  }
+</style>

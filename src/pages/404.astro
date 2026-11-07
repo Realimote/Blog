@@ -1,0 +1,73 @@
+---
+import Site from '@/layouts/Site.astro';
+---
+
+<Site
+  title="阙 · 换行"
+  description="这一页不在卷中。也许它被换行了。"
+  noindex
+>
+  <section class="missing shell">
+    <p class="missing__meta">
+      <span>第〇〇六卷</span>
+      <span>四〇四</span>
+    </p>
+
+    <div class="missing__main">
+      <h1 class="missing__title">阙</h1>
+      <p class="missing__note">这一页不在卷中。<br />也许它被换行了。</p>
+      <a class="ink-link missing__link" href="/blog/" data-ink>回目次</a>
+      <span class="seal missing__seal" aria-hidden="true">换</span>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .missing {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: calc(100vh - 4.5rem);
+    min-height: calc(100svh - 4.5rem);
+    padding-block: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  .missing__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+  }
+
+  .missing__main {
+    align-self: center;
+    padding-block: 2rem;
+    text-align: center;
+  }
+
+  .missing__title {
+    font-size: clamp(10rem, 26vw, 20rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .missing__note {
+    margin-top: clamp(1.5rem, 4vh, 2.5rem);
+    color: var(--ink-2);
+    font-size: var(--text-base);
+    line-height: 2;
+  }
+
+  .missing__link {
+    margin-top: 1.8rem;
+    font-size: var(--text-sm);
+  }
+
+  .missing__seal {
+    margin: 2.5rem auto 0;
+    pointer-events: none;
+  }
+</style>

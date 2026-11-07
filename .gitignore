@@ -1,0 +1,7 @@
+node_modules/
+.astro/
+dist/
+.npm-cache/
+.reference/
+.DS_Store
+.preview/

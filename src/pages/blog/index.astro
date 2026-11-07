@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '@/layouts/Site.astro';
+import EntryList from '@/components/EntryList.astro';
+import { zhIssue, zhNumber, zhYear } from '@/lib/zh';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const lead = posts[0];
+const year = lead ? lead.data.pubDate.getFullYear() : new Date().getFullYear();
+const volume = lead ? zhIssue(lead.data.issue) : '一';
+---
+
+<Site title="目次 · 换行" description="换行的全部日志，按时间倒序。">
+  <header class="archive__head shell">
+    <div class="archive__meta">
+      <span>第{volume}卷</span>
+      <span>{zhYear(year)}年 · 共{zhNumber(posts.length)}篇</span>
+    </div>
+
+    <h1 class="archive__title">目次</h1>
+    <p class="archive__note">按时间倒序。最近的在最前。</p>
+  </header>
+
+  <div class="archive__list shell">
+    <EntryList posts={posts} />
+  </div>
+
+  <p class="archive__foot shell">
+    <a class="ink-link" href="/" data-ink>回扉页</a>
+  </p>
+</Site>
+
+<style>
+  .archive__head {
+    padding-block: clamp(2.5rem, 7vh, 5rem) 0;
+  }
+
+  .archive__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+  }
+
+  .archive__title {
+    margin-top: clamp(1.8rem, 5vh, 3rem);
+    font-size: clamp(3.2rem, 7vw, 5rem);
+    line-height: 1;
+    letter-spacing: 0.12em;
+  }
+
+  .archive__note {
+    margin-top: 1rem;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+    letter-spacing: 0.06em;
+  }
+
+  .archive__list {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .archive__foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2.5rem;
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 760px) {
+    .archive__title {
+      font-size: clamp(2.8rem, 16vw, 4rem);
+    }
+  }
+</style>

@@ -1,0 +1,114 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { zhDate, zhIssue } from '@/lib/zh';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="entries">
+  {posts.map((post) => (
+    <li class="entry">
+      <a href={`/blog/${post.id}/`} data-ink>
+        <span class="entry__no">{zhIssue(post.data.issue)}</span>
+        <span class="entry__title">{post.data.title}</span>
+        <span class="entry__date">{zhDate(post.data.pubDate)}</span>
+        <span class="entry__cat">{post.data.category}</span>
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .entries {
+    border-top: 1px solid var(--rule);
+  }
+
+  .entry {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .entry > a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 8rem 5.5rem;
+    align-items: baseline;
+    gap: clamp(1rem, 2.4vw, 2rem);
+    margin-inline: -0.9rem;
+    padding: 1.3rem 0.9rem;
+    border-radius: 6px;
+    isolation: isolate;
+  }
+
+  .entry > a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), var(--wash), transparent 70%);
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .entry > a:hover::before,
+  .entry > a:focus-visible::before {
+    opacity: 1;
+  }
+
+  .entry__no {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .entry > a:hover .entry__no {
+    color: var(--cinnabar);
+  }
+
+  .entry__title {
+    color: var(--ink);
+    font-size: var(--text-md);
+    line-height: 1.55;
+  }
+
+  .entry__date,
+  .entry__cat {
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+
+  @media (max-width: 760px) {
+    .entry > a {
+      grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+      grid-template-areas:
+        'no title title'
+        'no date cat';
+      row-gap: 0.35rem;
+    }
+
+    .entry__no {
+      grid-area: no;
+    }
+
+    .entry__title {
+      grid-area: title;
+      font-size: var(--text-base);
+    }
+
+    .entry__date {
+      grid-area: date;
+      text-align: left;
+    }
+
+    .entry__cat {
+      grid-area: cat;
+    }
+  }
+</style>

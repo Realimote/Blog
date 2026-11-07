@@ -1,0 +1,184 @@
+---
+import Site from '@/layouts/Site.astro';
+---
+
+<Site
+  title="自述 · 换行"
+  description="知遥（Realimote），个人开发者。写代码，也写札记。"
+>
+  <article class="about">
+    <header class="about__head">
+      <p class="about__meta">
+        <span>自述</span>
+        <span aria-hidden="true">·</span>
+        <span>个人开发者</span>
+        <span class="about__year">二〇二六年</span>
+      </p>
+
+      <h1 class="about__name">知遥</h1>
+      <p class="about__en">REALIMOTE</p>
+      <p class="about__lede">
+        写代码，也写札记。<br />
+        喜欢把工具磨成趁手的样子。
+      </p>
+    </header>
+
+    <div class="about__body">
+      <p class="about__intro">
+        我是知遥，网名 Realimote，一个个人开发者。这个站点叫「换行」，用来记录软件、系统与桌面，以及那些值得写下来的过程。
+      </p>
+
+      <section class="about__section">
+        <h2>现在</h2>
+        <ul>
+          <li>重做这个站点的视觉系统：纸墨、玻璃、册页。</li>
+          <li>整理几篇还没写完的日志。</li>
+          <li>把日常用的工具再收紧一点。</li>
+        </ul>
+      </section>
+
+      <section class="about__section">
+        <h2>日常</h2>
+        <p>Arch Linux · Niri · Kitty · Neovim。KDE Plasma 留作视觉实验。</p>
+      </section>
+
+      <section class="about__section">
+        <h2>联系</h2>
+        <p><a href="/rss.xml">RSS</a> · <a href="mailto:hi@endl.sh">hi@endl.sh</a></p>
+      </section>
+
+      <span class="seal about__seal" aria-hidden="true">换</span>
+    </div>
+  </article>
+</Site>
+
+<style>
+  .about {
+    padding-block: clamp(2.5rem, 7vh, 5rem) 0;
+  }
+
+  .about__head,
+  .about__body {
+    width: min(calc(100% - 2 * var(--gutter)), 38rem);
+    margin-inline: auto;
+  }
+
+  .about__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+  }
+
+  .about__year {
+    margin-left: auto;
+  }
+
+  .about__name {
+    margin-top: clamp(1.8rem, 5vh, 3rem);
+    font-size: clamp(6rem, 15vw, 10rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+
+  .about__en {
+    margin-top: 1.4rem;
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.42em;
+  }
+
+  .about__lede {
+    margin-top: clamp(1.6rem, 4vh, 2.4rem);
+    color: var(--ink-2);
+    font-size: var(--text-md);
+    line-height: 2.05;
+  }
+
+  .about__body {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+    padding-top: 2.4rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .about__intro {
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+  }
+
+  .about__section {
+    margin-top: clamp(2.2rem, 5vh, 3rem);
+  }
+
+  .about__section h2 {
+    font-size: 1.35rem;
+    letter-spacing: 0.06em;
+  }
+
+  .about__section h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: 0.55em;
+    background: var(--cinnabar);
+    vertical-align: 0.35em;
+  }
+
+  .about__section p,
+  .about__section li {
+    color: var(--ink-2);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+  }
+
+  .about__section p {
+    margin-top: 0.7rem;
+  }
+
+  .about__section ul {
+    margin-top: 0.7rem;
+    padding-left: 1.35em;
+  }
+
+  .about__section li {
+    margin-block: 0.2em;
+  }
+
+  .about__section li::marker {
+    color: var(--cinnabar);
+  }
+
+  .about__section a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.34em;
+    text-decoration-color: var(--rule-2);
+    transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+  }
+
+  .about__section a:hover {
+    color: var(--cinnabar);
+    text-decoration-color: var(--cinnabar);
+  }
+
+  .about__seal {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    .about__name {
+      font-size: 6rem;
+    }
+
+    .about__year {
+      margin-left: 0;
+    }
+  }
+</style>

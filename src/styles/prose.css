@@ -1,0 +1,236 @@
+/* 文章正文：<Content /> 渲染出的节点不带 Astro 的 scoped 属性，所以这些规则必须全局。 */
+
+.prose {
+  counter-reset: section;
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 0 0 1.15em;
+}
+
+/* 不靠粗体做强调：朱批就是强调。 */
+.prose strong {
+  color: var(--cinnabar);
+  font-weight: 400;
+}
+
+/* 中文没有斜体，改用着重号。 */
+.prose em {
+  font-style: normal;
+  text-emphasis: filled dot var(--ink-3);
+  text-emphasis-position: under right;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.34em;
+  text-decoration-color: var(--rule-2);
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+
+.prose a:hover {
+  color: var(--cinnabar);
+  text-decoration-color: var(--cinnabar);
+}
+
+.prose h2 {
+  position: relative;
+  margin: clamp(2.6rem, 6vh, 3.6rem) 0 1rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+  font-size: clamp(1.45rem, 2.4vw, 1.75rem);
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+  counter-increment: section;
+  scroll-margin-top: 6.5rem;
+}
+
+.prose h3 {
+  margin: 2.4rem 0 0.7rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  scroll-margin-top: 6.5rem;
+}
+
+.prose h4 {
+  margin: 2rem 0 0.6rem;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.2em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin-block: 0.25em;
+}
+
+.prose li::marker {
+  color: var(--cinnabar);
+}
+
+.prose blockquote {
+  margin: 2rem 0;
+  padding: 0.15rem 0 0.15rem 1.2rem;
+  border-left: 2px solid var(--cinnabar);
+  color: var(--ink-2);
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.prose img {
+  margin: 2rem 0;
+  border-radius: 2px;
+}
+
+.prose code {
+  padding: 0.12em 0.35em;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  line-height: 1;
+}
+
+.prose pre {
+  margin: 0;
+  padding: 1.1rem 1.2rem 1.3rem;
+  overflow-x: auto;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.8;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.prose pre span {
+  color: var(--shiki-light);
+}
+
+[data-theme='xuanmo'] .prose pre span {
+  color: var(--shiki-dark);
+}
+
+/* 原生表格：Markdown 管道表格当前不启用，需要时直接写 <table>。 */
+.prose table {
+  width: 100%;
+  margin: 2rem 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.prose thead th {
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.prose th,
+.prose td {
+  padding: 0.55em 0.7em;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.prose figure {
+  margin: 2rem 0;
+}
+
+.prose figure img {
+  margin: 0;
+}
+
+.prose figcaption {
+  margin-top: 0.6rem;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+/* 代码块：纸面色的板子，不是玻璃。 */
+.code {
+  margin: 2.2rem 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--code-bg);
+}
+
+.code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.95rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+.code__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.code__copy {
+  color: var(--ink-3);
+  font-family: var(--font-wenkai);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  transition: color var(--dur) var(--ease);
+}
+
+.code__copy:hover {
+  color: var(--cinnabar);
+}
+
+/* 页边注：章节号只出现在宽屏的左页边。 */
+@media (max-width: 640px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (min-width: 1080px) {
+  .prose h2::before {
+    content: counter(section, cjk-ideographic);
+    position: absolute;
+    top: 1.55rem;
+    left: -4.1rem;
+    color: var(--cinnabar);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+  }
+}
