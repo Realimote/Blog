@@ -1,4 +1,4 @@
-# 换行 / ENDL
+# 知遥 / REALIMOTE
 
 > 一个个人开发者的案头。纸墨做底，玻璃做器。
 
@@ -55,6 +55,12 @@ npm run check
 ## 上线
 
 推送即部署：代码在 GitHub，Cloudflare Pages 自动构建，构建命令 `npm run build`，输出 `dist/`。纯静态，不需要 adapter，也不需要服务器。完整步骤见 [docs/deploy.md](docs/deploy.md)。
+
+默认站点地址是 `https://realimote.com`，构建时用 `SITE_URL` 覆盖（`.dev`、`pages.dev`、`github.io` 同理）：
+
+```bash
+SITE_URL=https://realimote.dev npm run build
+```
 
 ## 写文章
 

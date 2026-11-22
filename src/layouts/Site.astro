@@ -51,7 +51,7 @@ const year = zhYear(new Date().getFullYear());
       (() => {
         const colors = { xuanzhi: '#f7f3e9', qingci: '#e8efe9', xuanmo: '#151419' };
         try {
-          const saved = localStorage.getItem('endl-theme');
+          const saved = localStorage.getItem('realimote-theme');
           const requested = new URLSearchParams(window.location.search).get('theme');
           const valid = ['xuanzhi', 'qingci', 'xuanmo'];
           const theme = valid.includes(requested)
@@ -80,7 +80,7 @@ const year = zhYear(new Date().getFullYear());
 
     <footer class="colophon">
       <div class="shell colophon__inner">
-        <p class="colophon__brand">换行 <span>ENDL</span></p>
+        <p class="colophon__brand">知遥 <span>REALIMOTE</span></p>
         <nav class="colophon__nav" aria-label="页脚">
           <a href="/rss.xml">RSS</a>
           <a href="/about/">自述</a>
@@ -108,7 +108,7 @@ const year = zhYear(new Date().getFullYear());
           if (!theme) return;
           syncTheme(theme);
           try {
-            localStorage.setItem('endl-theme', theme);
+            localStorage.setItem('realimote-theme', theme);
           } catch {
             /* 隐私模式下忽略 */
           }

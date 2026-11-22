@@ -1,5 +1,5 @@
 /**
- * 换行的代码配色。
+ * 知遥的代码配色。
  * 亮色用于宣纸 / 青瓷，暗色用于玄墨；只定义语法色，底色由 tokens.css 的 --code-bg 控制。
  */
 export const lightTheme = {
