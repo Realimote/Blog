@@ -9,31 +9,18 @@
   --text-sm: 0.9375rem;
   --text-base: 1.125rem;
   --text-md: 1.1875rem;
-  --text-lg: 1.375rem;
-  --text-xl: clamp(1.75rem, 2.6vw, 2.25rem);
   --text-2xl: clamp(2.25rem, 4vw, 3.25rem);
   --text-display: clamp(6.5rem, 19vw, 17.5rem);
 
   --leading-body: 2;
   --leading-tight: 1.1;
-  --measure: 34em;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
   --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --space-10: 8rem;
 
   --shell: 76rem;
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
 
   --radius-sm: 3px;
-  --radius-md: 14px;
   --radius-lg: 20px;
 
   --dur: 180ms;
@@ -60,7 +47,6 @@
   --ink-3: #6d675c;
   --cinnabar: #a3342b;
   --action: #275f63;
-  --jade: #fffdf7;
 
   --rule: color-mix(in oklab, var(--ink) 12%, transparent);
   --rule-2: color-mix(in oklab, var(--ink) 22%, transparent);
@@ -85,7 +71,6 @@
   --ink-3: #5b6762;
   --cinnabar: #a33a41;
   --action: #1f5a56;
-  --jade: #fbfefb;
 
   --rule: color-mix(in oklab, var(--ink) 12%, transparent);
   --rule-2: color-mix(in oklab, var(--ink) 22%, transparent);
@@ -110,7 +95,6 @@
   --ink-3: #8b857a;
   --cinnabar: #d8574a;
   --action: #8fb8c7;
-  --jade: #f6f2e8;
 
   --rule: color-mix(in oklab, var(--ink) 16%, transparent);
   --rule-2: color-mix(in oklab, var(--ink) 26%, transparent);

@@ -1,5 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import Site from '@/layouts/Site.astro';
+import { zhIssue } from '@/lib/zh';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const volume = posts[0] ? zhIssue(posts[0].data.issue) : '一';
 
 const specs = [
   { label: '系统', value: 'Arch Linux' },
@@ -26,7 +33,7 @@ const tree = [
       <p class="desk__meta">
         <span>案头</span>
         <span aria-hidden="true">·</span>
-        <span>第〇〇六卷</span>
+        <span>第{volume}卷</span>
       </p>
 
       <h1 class="desk__title">案头</h1>

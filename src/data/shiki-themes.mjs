@@ -3,7 +3,7 @@
  * 亮色用于宣纸 / 青瓷，暗色用于玄墨；只定义语法色，底色由 tokens.css 的 --code-bg 控制。
  */
 export const lightTheme = {
-  name: 'huanhang-light',
+  name: 'realimote-light',
   type: /** @type {'light'} */ ('light'),
   settings: [
     { settings: { foreground: '#1c1916', background: '#00000000' } },
@@ -35,7 +35,7 @@ export const lightTheme = {
 };
 
 export const darkTheme = {
-  name: 'huanhang-dark',
+  name: 'realimote-dark',
   type: /** @type {'dark'} */ ('dark'),
   settings: [
     { settings: { foreground: '#ece5d7', background: '#00000000' } },

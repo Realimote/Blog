@@ -1,5 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import Site from '@/layouts/Site.astro';
+import { zhIssue } from '@/lib/zh';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const volume = posts[0] ? zhIssue(posts[0].data.issue) : '一';
 ---
 
 <Site
@@ -9,7 +16,7 @@ import Site from '@/layouts/Site.astro';
 >
   <section class="missing shell">
     <p class="missing__meta">
-      <span>第〇〇六卷</span>
+      <span>第{volume}卷</span>
       <span>四〇四</span>
     </p>
 

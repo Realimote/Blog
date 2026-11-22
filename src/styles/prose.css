@@ -139,7 +139,7 @@
   color: var(--shiki-dark);
 }
 
-/* 原生表格：Markdown 管道表格当前不启用，需要时直接写 <table>。 */
+/* 表格：GFM 默认启用，Markdown 管道表格会渲染；原生 <table> 同样走这套样式。 */
 .prose table {
   width: 100%;
   margin: 2rem 0;

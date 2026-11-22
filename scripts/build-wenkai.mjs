@@ -2,7 +2,7 @@
  * 生成霞鹜文楷 GB Screen 的子集。
  *
  * 全量 TTF 约 24MB，按 unicode-range 分片的包首屏会拉 2MB 以上。
- * 这里按站内实际用字生成一个 woff2，当前约 228KB / 938 字。
+ * 这里按站内实际用字生成一个 woff2，当前约 230KB / 947 字。
  *
  * 需要完整 TTF：
  *   https://github.com/lxgw/LxgwWenKai-Screen/releases
@@ -24,6 +24,7 @@ const sources = [
   'src/pages/rice.astro',
   'src/layouts/Site.astro',
   'src/components/Nav.astro',
+  'src/components/EntryList.astro',
   'src/data/site.ts',
   'src/lib/zh.ts',
   ...readdirSync('src/content/posts').map((file) => join('src/content/posts', file)),

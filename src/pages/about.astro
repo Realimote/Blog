@@ -1,5 +1,6 @@
 ---
 import Site from '@/layouts/Site.astro';
+import { site } from '@/data/site';
 ---
 
 <Site
@@ -44,7 +45,7 @@ import Site from '@/layouts/Site.astro';
 
       <section class="about__section">
         <h2>联系</h2>
-        <p><a href="/rss.xml">RSS</a> · <a href="mailto:hi@realimote.com">hi@realimote.com</a></p>
+        <p><a href="/rss.xml">RSS</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
       </section>
 
       <span class="seal about__seal" aria-hidden="true">遥</span>

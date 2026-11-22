@@ -121,12 +121,6 @@ svg {
   border: 0;
 }
 
-.mono {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.02em;
-}
-
 /* 墨晕：只用于文字链接与题跋。 */
 .ink-link {
   position: relative;
