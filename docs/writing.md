@@ -50,7 +50,7 @@ draft: false                # true 时不出现在任何列表、RSS、sitemap
 - **引用 `>`**：左侧朱砂竖线。
 - **列表**：符号是朱砂色。
 - **代码**：用 ` ```语言 ` 围栏；代码块自动带语言标签和「复制」按钮，语法色随三套配色切换。行内代码用单个反引号。
-- **图片**：放进 `public/images/`，正文用 `![说明](/images/foo.png)`；需要图注时写原生 HTML：
+- **图片**：放进 `public/images/`（首次放图时创建目录），正文用 `![说明](/images/foo.png)`；需要图注时写原生 HTML：
   ```html
   <figure>
     <img src="/images/foo.png" alt="说明" />
@@ -58,12 +58,12 @@ draft: false                # true 时不出现在任何列表、RSS、sitemap
   </figure>
   ```
 - **链接**：普通 Markdown 链接，自动下划线，悬停变朱砂。
-- **表格**：Markdown 管道表格目前**不会渲染**（当前 Markdown 管道不启用 GFM）。需要表格时写原生 `<table>`，纸面样式已经备好。
+- **表格**：Markdown 管道表格可用（Astro 默认启用 GFM）；原生 `<table>` 也走同一套纸面样式。
 - **不需要写**：目录、阅读时间、上一篇/下一篇、卷末印章，都是自动的。
 
 ## 字体子集（最容易忘的一步）
 
-文楷是按站内实际用字裁剪的子集：`public/fonts/wenkai.woff2`（约 230KB / 949 字）。新文章出现新字时，**必须重新生成**：
+文楷是按站内实际用字裁剪的子集：`public/fonts/wenkai.woff2`（约 230KB / 947 字）。新文章出现新字时，**必须重新生成**：
 
 ```bash
 npm run fonts

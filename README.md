@@ -39,6 +39,7 @@
 - Astro 7，静态输出；无追踪、无外部字体 CDN。
 - 手写 CSS tokens + 原生脚本；无 React / Tailwind。
 - 字体自托管：霞鹜文楷 GB Screen 按站内用字子集为单个 woff2（约 230KB），`npm run fonts` 重新生成（需完整 TTF，可用 `WENKAI_TTF=/path/to/LXGWWenKaiGBScreen.ttf` 指定）。代码字体同样按代码用字子集为 43KB（`MAPLE_TTF=...`）。
+- 路线取舍与分阶段路线图见 [docs/tech-route.md](docs/tech-route.md)（含与 XinBlog 的逐维对比）。
 
 ## 开发
 
@@ -50,6 +51,12 @@ npm run dev      # http://localhost:4321
 npm run build    # 静态输出到 dist/
 npm run preview
 npm run check
+```
+
+截图验收（零依赖，走本机 Chrome 的 CDP；输出到 `.preview/`，已被 git 忽略）：
+
+```bash
+node scripts/screenshot.mjs http://localhost:4321/ .preview/home.png 1440 900
 ```
 
 ## 上线
@@ -74,11 +81,11 @@ src/
 ├── content/posts/     # Markdown 长文（6 篇，作排版样本）
 ├── data/              # site.ts、shiki-themes.mjs
 ├── layouts/Site.astro
-├── pages/             # 首页、目次、文章、案头、自述、404
+├── pages/             # 首页、目次、文章、案头、自述、404 + RSS/sitemap/robots
 ├── styles/            # tokens / base / glass / fonts / prose
 └── lib/zh.ts
-scripts/               # 字体子集生成
-docs/                  # 写作与上线说明
+scripts/               # 字体子集生成 + 截图脚本
+docs/                  # 写作、上线、技术路线；research/ 外部项目调研
 public/fonts/          # 文楷 + Maple Mono 子集
 ```
 
