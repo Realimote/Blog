@@ -1,6 +1,9 @@
 ---
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const current = (href: string) => {
+  if (path === href || path === href.slice(0, -1)) return 'page';
+  if (href !== '/' && path.startsWith(href)) return 'location';
+};
 
 const links = [
   { href: '/blog/', label: '目次' },
@@ -13,156 +16,477 @@ const themes = [
   { id: 'qingci', label: '青瓷' },
   { id: 'xuanmo', label: '玄墨' },
 ];
+
+const positions = [
+  { id: 'top', label: '顶部' },
+  { id: 'bottom', label: '底部' },
+  { id: 'left', label: '左侧' },
+  { id: 'right', label: '右侧' },
+];
 ---
 
-<nav class="nav-wrap" aria-label="主导航">
-  <a class="nav__brand glass glass--nav glass--live" href="/">知遥</a>
+<nav class="nav-wrap" aria-label="主导航" data-nav>
+  <div class="nav__bar glass glass--live">
+    <a class="nav__brand nav__button" href="/" aria-current={current('/')}>知遥</a>
 
-  <div class="nav__controls glass glass--nav glass--live">
-    <ul class="nav__links">
-      {links.map((link) => (
-        <li>
-          <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
-        </li>
-      ))}
-    </ul>
-
-    <div class="nav__themes" role="group" aria-label="配色">
-      {themes.map((theme) => (
-        <button
-          type="button"
-          class="theme"
-          data-set-theme={theme.id}
-          aria-label={`切换为${theme.label}配色`}
-          aria-pressed={theme.id === 'xuanzhi' ? 'true' : 'false'}
-        >
-          <span class={`theme__dot theme__dot--${theme.id}`} aria-hidden="true"></span>
-          <span class="theme__name">{theme.label}</span>
-        </button>
-      ))}
+    <div class="nav__wing nav__wing--links" id="nav-links" data-nav-wing>
+      <ul class="nav__links">
+        {links.map((link) => (
+          <li>
+            <a class="nav__link nav__button" href={link.href} aria-current={current(link.href)}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
     </div>
 
-    <button class="nav__menu" type="button" data-menu aria-expanded="false" aria-controls="nav-panel">
-      菜单
-    </button>
+    <div class="nav__wing nav__wing--settings" id="nav-settings" data-nav-wing hidden>
+      <div class="nav__settings">
+        <button class="nav__button" type="button" aria-expanded="false" aria-controls="nav-themes">
+          配色
+        </button>
+        <button class="nav__button" type="button" aria-expanded="false" aria-controls="nav-positions">
+          位置
+        </button>
+      </div>
+    </div>
   </div>
 
-  <div class="nav-panel" id="nav-panel" hidden>
-    <ul>
-      {links.map((link) => (
-        <li><a href={link.href}>{link.label}</a></li>
-      ))}
-    </ul>
+  <div class="nav-panel nav__themes" id="nav-themes" role="group" aria-label="配色" hidden>
+    {themes.map((theme) => (
+      <button
+        type="button"
+        class="theme nav__button"
+        data-set-theme={theme.id}
+        aria-label={`切换为${theme.label}配色`}
+        aria-pressed={theme.id === 'xuanzhi' ? 'true' : 'false'}
+      >
+        <span class={`theme__dot theme__dot--${theme.id}`} aria-hidden="true"></span>
+        {theme.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="nav-panel nav__positions" id="nav-positions" role="group" aria-label="导航位置" hidden>
+    {positions.map((position) => (
+      <button
+        type="button"
+        class="nav__button"
+        data-nav-place={position.id}
+        aria-pressed={position.id === 'top' ? 'true' : 'false'}
+      >
+        {position.label}
+      </button>
+    ))}
+    <p class="nav__position-hint">左右侧适用于宽屏</p>
   </div>
 </nav>
 
-<style>
-  .nav-wrap {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: min(calc(100% - 2 * var(--gutter)), var(--shell));
-    margin-inline: auto;
-    padding-top: 12px;
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const brand = nav.querySelector<HTMLAnchorElement>('.nav__brand')!;
+  const wings = nav.querySelectorAll<HTMLElement>('[data-nav-wing]');
+  const places = [...nav.querySelectorAll<HTMLButtonElement>('[data-nav-place]')];
+  const panels = [...nav.querySelectorAll<HTMLElement>('.nav-panel')].map((element) => ({
+    element,
+    trigger: nav.querySelector<HTMLButtonElement>(`[aria-controls="${element.id}"]`)!,
+  }));
+  const root = document.documentElement;
+  const positionKey = 'realimote-nav-position';
+  const wide = window.matchMedia('(min-width: 64rem) and (min-height: 26rem)');
+  const canHover = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const isSide = (place: string | undefined) => place === 'left' || place === 'right';
+  const contains = (target: EventTarget | null) => target instanceof Node && nav.contains(target);
+
+  let reading = false;
+  let hovered = false;
+  let keyboardFocus = false;
+  let explicit: boolean | null = null;
+  let openPanel: typeof panels[number] | null = null;
+
+  const syncExpanded = () => {
+    const expanded = explicit ?? (!reading || hovered || keyboardFocus || openPanel !== null);
+    nav.toggleAttribute('data-nav-folded', !expanded);
+    brand.setAttribute('aria-expanded', String(expanded));
+    wings.forEach((wing) => { wing.inert = !expanded; });
+  };
+
+  const syncPosition = () => {
+    const position = root.dataset.navPosition;
+    const visiblePosition = !wide.matches && isSide(position) ? 'top' : position;
+    places.forEach((button) => {
+      const place = button.dataset.navPlace;
+      button.disabled = !wide.matches && isSide(place);
+      button.setAttribute('aria-pressed', String(place === visiblePosition));
+    });
+  };
+
+  const setPosition = (position: string | null) => {
+    root.dataset.navPosition = position && places.some((button) => button.dataset.navPlace === position)
+      ? position
+      : 'top';
+    syncPosition();
+  };
+
+  const showPanel = (next: typeof openPanel, restoreFocus = false) => {
+    if (openPanel) {
+      openPanel.trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) openPanel.trigger.focus({ preventScroll: true });
+      openPanel.element.hidden = true;
+    }
+    openPanel = next;
+    if (next) {
+      explicit = true;
+      next.trigger.setAttribute('aria-expanded', 'true');
+      next.element.hidden = false;
+    }
+  };
+
+  brand.addEventListener('click', (event) => {
+    if (!nav.hasAttribute('data-nav-folded') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    explicit = true;
+    syncExpanded();
+  });
+
+  panels.forEach((panel) => {
+    panel.trigger.addEventListener('click', (event) => {
+      const next = panel === openPanel ? null : panel;
+      showPanel(next);
+      if (next && event.detail === 0) {
+        next.element.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      }
+      syncExpanded();
+    });
+  });
+
+  places.forEach((button) => {
+    button.addEventListener('click', () => {
+      setPosition(button.dataset.navPlace ?? 'top');
+      showPanel(null, contains(document.activeElement));
+      try {
+        localStorage.setItem(positionKey, root.dataset.navPosition ?? 'top');
+      } catch {
+        /* 当前页面仍可使用所选位置。 */
+      }
+      syncExpanded();
+    });
+  });
+
+  nav.addEventListener('pointerenter', (event) => {
+    if (!canHover.matches || event.pointerType === 'touch') return;
+    hovered = true;
+    if (explicit === false) explicit = null;
+    syncExpanded();
+  });
+
+  nav.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'touch') return;
+    hovered = false;
+    syncExpanded();
+  });
+
+  nav.addEventListener('focusin', (event) => {
+    if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return;
+    keyboardFocus = true;
+    if (!contains(event.relatedTarget) && explicit === false) explicit = null;
+    syncExpanded();
+  });
+
+  nav.addEventListener('focusout', (event) => {
+    if (contains(event.relatedTarget)) return;
+    if (keyboardFocus && explicit === true) explicit = null;
+    keyboardFocus = false;
+    if (openPanel) showPanel(null);
+    syncExpanded();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (contains(event.target)) return;
+    if (explicit === true) explicit = null;
+    if (openPanel) showPanel(null);
+    syncExpanded();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || nav.hasAttribute('data-nav-folded')) return;
+    if (openPanel) {
+      showPanel(null, contains(document.activeElement));
+    } else {
+      if (!hovered && !contains(document.activeElement) && explicit !== true) return;
+      explicit = false;
+      if (contains(document.activeElement)) brand.focus({ preventScroll: true });
+    }
+    syncExpanded();
+  });
+
+  const articleHead = document.querySelector('.article__head');
+  if (articleHead) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const next = entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0);
+      if (next === reading) return;
+      reading = next;
+      if (!openPanel) explicit = null;
+      syncExpanded();
+    }, { rootMargin: '-64px 0px 0px' });
+    observer.observe(articleHead);
   }
 
-  /* 顶部纸边：挡住从浮层上方漏出的滚动内容。 */
+  wide.addEventListener('change', syncPosition);
+  window.addEventListener('storage', (event) => {
+    if (event.key === positionKey || event.key === null) setPosition(event.newValue);
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    try {
+      setPosition(localStorage.getItem(positionKey));
+    } catch {
+      /* 当前页面保留所选位置。 */
+    }
+  });
+
+  syncPosition();
+  brand.setAttribute('aria-controls', 'nav-links nav-settings');
+  syncExpanded();
+  nav.querySelector<HTMLElement>('#nav-settings')!.hidden = false;
+  nav.setAttribute('data-nav-ready', '');
+</script>
+
+<style>
+  .nav-wrap {
+    --nav-inset: 0.75rem;
+    --nav-anchor: 4.5rem;
+    --nav-target: 2.75rem;
+    --nav-length: min(11rem, calc((100vw - var(--nav-anchor) - 2rem) / 2));
+    --nav-track: var(--nav-length);
+    --nav-duration: 200ms;
+    --nav-ease: cubic-bezier(0.45, 0, 0.25, 1);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    width: max-content;
+    margin-inline: auto;
+    padding-block-start: max(var(--nav-inset), env(safe-area-inset-top));
+  }
+
+  /* 玻璃收起时让出正文，展开时在停靠边缘逐渐模糊滚过的内容。 */
   .nav-wrap::before {
     content: '';
     position: fixed;
-    inset: 0 0 auto 0;
-    height: 12px;
-    background: var(--paper);
+    inset: 0 0 auto;
+    height: 4.5rem;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    mask-image: linear-gradient(var(--paper) 12px, transparent);
     pointer-events: none;
     z-index: -1;
+    transition: opacity var(--nav-duration) var(--nav-ease);
   }
 
-  .nav__brand {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.9rem;
-    padding: 0 1.05rem;
-    font-size: 1.0625rem;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    white-space: nowrap;
+  .nav-wrap[data-nav-folded] {
+    --nav-track: 0px;
+    --nav-duration: var(--dur);
+    --nav-ease: var(--ease);
   }
 
-  .nav__controls {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.75rem, 1.8vw, 1.5rem);
-    min-height: 2.9rem;
-    padding: 0.3rem 0.4rem 0.3rem 1.1rem;
+  .nav-wrap[data-nav-folded]::before {
+    opacity: 0;
+  }
+
+  .nav__bar {
+    --glass-radius: 999px;
+    display: grid;
+    grid-template: 'anchor links' var(--nav-target) / auto var(--nav-length);
+    padding: 0.25rem;
+  }
+
+  .nav-wrap[data-nav-ready] .nav__bar {
+    grid-template: 'links anchor settings' var(--nav-target) / var(--nav-track) var(--nav-anchor) var(--nav-track);
+    transition:
+      grid-template-columns var(--nav-duration) var(--nav-ease),
+      grid-template-rows var(--nav-duration) var(--nav-ease);
+  }
+
+  .nav__bar::before,
+  .nav__bar::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  @supports (mask-composite: exclude) {
+    .nav__bar::before {
+      content: '';
+      padding: 1px;
+      background: linear-gradient(158deg, var(--glass-hi), transparent 40% 63%, var(--glass-rebound));
+      mask: linear-gradient(var(--paper) 0 0) content-box, linear-gradient(var(--paper) 0 0);
+      mask-composite: exclude;
+    }
+  }
+
+  @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .nav__bar::after {
+      content: '';
+      background: radial-gradient(ellipse 5rem 2.75rem at var(--pointer-x, 50%) var(--pointer-y, 0%), var(--glass-pointer), transparent);
+      opacity: 0;
+    }
+
+    .nav__bar[data-glass-lit]:hover::after {
+      opacity: 1;
+    }
+
+    .nav__bar[data-glass-lit]:has(.nav__button:active)::after {
+      opacity: 0.4;
+    }
+  }
+
+  .nav__wing {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+    transition: opacity var(--nav-duration) var(--nav-ease);
+  }
+
+  .nav-wrap[data-nav-folded] .nav__wing {
+    opacity: 0;
+  }
+
+  .nav__wing--links {
+    grid-area: links;
+  }
+
+  .nav__wing--settings {
+    grid-area: settings;
+  }
+
+  .nav__links,
+  .nav__settings {
+    position: absolute;
+    inset-block-start: 0;
+    display: grid;
+    inline-size: var(--nav-length);
+    block-size: 100%;
+    padding-inline: 0.125rem;
   }
 
   .nav__links {
-    display: flex;
-    align-items: center;
-    gap: clamp(1rem, 2.2vw, 2rem);
+    inset-inline-end: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-inline-end: 1px solid var(--rule);
   }
 
-  .nav__links a {
+  .nav__settings {
+    inset-inline-start: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .nav__button {
     position: relative;
-    display: inline-block;
-    padding-block: 0.4rem;
-    font-size: var(--text-sm);
-    line-height: 1.2;
-    letter-spacing: 0.12em;
-    color: var(--ink-3);
-    transition: color var(--dur) var(--ease);
-  }
-
-  .nav__links a:hover,
-  .nav__links a[aria-current='page'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--nav-target);
+    border-radius: 999px;
     color: var(--ink);
+    font-size: var(--text-sm);
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease);
   }
 
-  .nav__links a[aria-current='page']::after {
+  .nav__button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .nav__button:not(:disabled):is(:hover, :focus-visible) {
+    background-color: var(--glass-hover);
+  }
+
+  .nav__link[aria-current],
+  .nav__button[aria-pressed='true'],
+  .nav__settings .nav__button[aria-expanded='true'] {
+    background-color: var(--glass-selection);
+  }
+
+  .nav__button:not(:disabled):active {
+    background-color: var(--glass-press);
+  }
+
+  .nav__button:disabled {
+    color: var(--ink-3);
+    cursor: default;
+  }
+
+  .nav__link {
+    width: 100%;
+  }
+
+  .nav__link[aria-current]::after {
     content: '';
     position: absolute;
-    left: 50%;
-    bottom: -0.1rem;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: var(--cinnabar);
+    inset: auto auto 0.25rem 50%;
+    width: 0.3rem;
+    height: 0.15rem;
     transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--action);
   }
 
-  .nav__themes {
+  .nav__brand {
+    grid-area: anchor;
+    padding-inline: 0.5rem;
+    font-size: 1.375rem;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-panel {
+    --panel-enter-x: 0px;
+    --panel-enter-y: -0.375rem;
+    position: absolute;
+    inset-block-start: calc(100% + 0.4rem);
+    inset-inline-end: 0;
     display: flex;
     align-items: center;
-    gap: 0.1rem;
-    padding: 0.15rem;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
+    gap: 0.125rem;
+    width: max-content;
+    padding: 0.25rem;
+    background: var(--paper-2);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 14px 32px -16px var(--glass-shadow);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-panel:not([hidden]) {
+      animation: nav-panel-open var(--dur) var(--nav-ease);
+    }
+  }
+
+  @keyframes nav-panel-open {
+    from {
+      opacity: 0;
+      translate: var(--panel-enter-x) var(--panel-enter-y);
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  .nav-panel .nav__button {
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: var(--text-xs);
   }
 
   .theme {
-    display: flex;
-    align-items: center;
     gap: 0.4rem;
-    padding: 0.28rem 0.55rem;
-    border-radius: 999px;
-    font-size: var(--text-xs);
-    line-height: 1;
-    letter-spacing: 0.06em;
-    color: var(--ink-3);
-    transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
-  }
-
-  .theme:hover,
-  .theme[aria-pressed='true'] {
-    color: var(--ink);
-  }
-
-  .theme[aria-pressed='true'] {
-    background: color-mix(in oklab, var(--ink) 6%, transparent);
   }
 
   .theme__dot {
@@ -184,72 +508,171 @@ const themes = [
     background: var(--swatch-xuanmo);
   }
 
-  .nav__menu {
-    display: none;
-    padding: 0.4rem 0.55rem;
+  .nav__positions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .nav__position-hint {
+    grid-column: 1 / -1;
+    padding: 0.2rem 0.5rem 0.3rem;
+    color: var(--ink-2);
     font-size: var(--text-xs);
-    letter-spacing: 0.12em;
-    color: var(--ink-3);
+    line-height: 1.25;
   }
 
-  .nav-panel {
-    position: absolute;
-    top: calc(100% + 0.35rem);
-    left: 50%;
-    width: 100%;
-    padding: 0.5rem;
-    transform: translateX(-50%);
-    background: var(--paper-2);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 24px 48px -32px var(--glass-shadow);
+  :global(html[data-nav-position='bottom']) {
+    scroll-padding-block: 1.5rem calc(4.5rem + env(safe-area-inset-bottom));
   }
 
-  .nav-panel a {
-    display: block;
-    padding: 0.75rem 1rem;
-    border-radius: 10px;
-    font-size: var(--text-base);
+  :global(html[data-nav-position='bottom'] body) {
+    padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
   }
 
-  .nav-panel a:hover {
-    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  :global(html[data-nav-position='bottom']) .nav-wrap {
+    position: fixed;
+    inset: auto 0 0;
+    padding-block: 0 max(var(--nav-inset), env(safe-area-inset-bottom));
   }
 
-  @media (max-width: 760px) {
-    .nav__links {
-      display: none;
-    }
+  :global(html[data-nav-position='bottom']) .nav-wrap::before {
+    inset: auto 0 0;
+    mask-image: linear-gradient(to top, var(--paper) 12px, transparent);
+  }
 
-    .nav__menu {
-      display: block;
-    }
+  :global(html[data-nav-position='bottom']) .nav-panel {
+    --panel-enter-y: 0.375rem;
+    inset-block: auto calc(100% + 0.4rem);
+  }
 
-    .nav__controls {
-      gap: 0.4rem;
-      padding-left: 0.5rem;
+  @media (max-width: 540px) {
+    .nav__button {
+      font-size: var(--text-xs);
     }
 
     .nav__brand {
-      padding: 0 0.8rem;
-    }
-
-    .theme {
-      padding: 0.38rem;
-    }
-
-    .theme__name {
-      display: none;
-    }
-
-    .theme[aria-pressed='true'] .theme__name {
-      display: inline;
+      font-size: 1.25rem;
     }
   }
 
-  @media (min-width: 761px) {
-    .nav-panel {
+  @media (min-width: 64rem) and (min-height: 26rem) {
+    .nav__position-hint {
       display: none;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) {
+      --gutter: max(9rem, 5vw);
+      scroll-padding-block-start: 1.5rem;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-wrap {
+      --nav-length: calc(3 * var(--nav-target));
+      position: fixed;
+      inset-block-start: 50%;
+      margin: 0;
+      padding: 0;
+      transform: translateY(-50%);
+    }
+
+    :global(html[data-nav-position='left']) .nav-wrap {
+      inset-inline-start: max(var(--nav-inset), env(safe-area-inset-left));
+    }
+
+    :global(html[data-nav-position='right']) .nav-wrap {
+      inset-inline-end: max(var(--nav-inset), env(safe-area-inset-right));
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-wrap::before {
+      display: none;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-wrap[data-nav-ready] .nav__bar {
+      --glass-radius: 1.65rem;
+      grid-template: 'links' var(--nav-track) 'anchor' var(--nav-target) 'settings' var(--nav-track) / var(--nav-anchor);
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) :is(.nav__links, .nav__settings) {
+      inset-block: auto;
+      inset-inline: 0;
+      grid-template-columns: 1fr;
+      grid-auto-rows: var(--nav-target);
+      inline-size: 100%;
+      block-size: var(--nav-length);
+      padding: 0;
+      border-inline: 0;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__links {
+      inset-block-end: 0;
+      border-block-end: 1px solid var(--rule);
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__settings {
+      inset-block-start: 0;
+      align-content: center;
+      border-block-start: 1px solid var(--rule);
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-panel {
+      --panel-enter-y: 0px;
+      inset-block-start: calc(50% + 1.5 * var(--nav-target));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-inline-size: 5rem;
+      transform: translateY(-50%);
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__positions {
+      inset-block-start: calc(50% + min(2.5 * var(--nav-target), 50dvh - 7rem));
+    }
+
+    :global(html[data-nav-position='left']) .nav-panel {
+      --panel-enter-x: -0.375rem;
+      inset-inline: calc(100% + 0.4rem) auto;
+    }
+
+    :global(html[data-nav-position='right']) .nav-panel {
+      --panel-enter-x: 0.375rem;
+      inset-inline-end: calc(100% + 0.4rem);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .nav__bar {
+      background: var(--paper);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .nav-wrap::before,
+    .nav__bar::before,
+    .nav__bar::after {
+      display: none;
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .nav__bar,
+    .nav-panel {
+      border-color: var(--ink-2);
+    }
+
+    .nav__link[aria-current],
+    .nav__button[aria-pressed='true'],
+    .nav__settings .nav__button[aria-expanded='true'] {
+      outline: 1px solid currentColor;
+      outline-offset: -1px;
+    }
+
+    .nav__button:focus-visible {
+      outline: 2px solid var(--action);
+      outline-offset: -2px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .theme__dot {
+      forced-color-adjust: none;
     }
   }
 </style>

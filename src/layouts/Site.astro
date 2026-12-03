@@ -28,7 +28,7 @@ const year = zhYear(new Date().getFullYear());
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="xuanzhi">
+<html lang="zh-CN" data-theme="xuanzhi" data-nav-position="top">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,7 +38,7 @@ const year = zhYear(new Date().getFullYear());
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/seal.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#f7f3e9" />
+    <meta name="theme-color" content="" />
 
     <meta property="og:type" content={type} />
     <meta property="og:locale" content="zh_CN" />
@@ -49,24 +49,88 @@ const year = zhYear(new Date().getFullYear());
 
     <script is:inline>
       (() => {
-        const colors = { xuanzhi: '#f7f3e9', qingci: '#e8efe9', xuanmo: '#151419' };
+        const root = document.documentElement;
+        const key = 'realimote-theme';
+        const themes = ['xuanzhi', 'qingci', 'xuanmo'];
+        const validTheme = (theme) => themes.includes(theme) ? theme : null;
+        const dark = window.matchMedia('(prefers-color-scheme: dark)');
+        const readTheme = () => {
+          try {
+            return validTheme(localStorage.getItem(key));
+          } catch {
+            return undefined;
+          }
+        };
+
+        let requested = validTheme(new URLSearchParams(location.search).get('theme'));
+        let saved = readTheme();
+        const preferred = () => requested ?? saved ?? (dark.matches ? 'xuanmo' : 'xuanzhi');
+        root.dataset.theme = preferred();
+
         try {
-          const saved = localStorage.getItem('realimote-theme');
-          const requested = new URLSearchParams(window.location.search).get('theme');
-          const valid = ['xuanzhi', 'qingci', 'xuanmo'];
-          const theme = valid.includes(requested)
-            ? requested
-            : valid.includes(saved)
-              ? saved
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'xuanmo'
-                : 'xuanzhi';
-          document.documentElement.setAttribute('data-theme', theme);
-          const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', colors[theme]);
+          const position = localStorage.getItem('realimote-nav-position');
+          if (['top', 'bottom', 'left', 'right'].includes(position)) {
+            root.dataset.navPosition = position;
+          }
         } catch {
-          /* 保留服务端渲染的宣纸 */
+          /* 使用默认的顶部导航。 */
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+          const group = document.querySelector('.nav__themes');
+          const buttons = group.querySelectorAll('[data-set-theme]');
+          const meta = document.querySelector('meta[name="theme-color"]');
+
+          const sync = () => {
+            const theme = preferred();
+            if (root.dataset.theme === theme && meta.content) return;
+            root.dataset.theme = theme;
+            buttons.forEach((button) => {
+              button.setAttribute('aria-pressed', String(button.dataset.setTheme === theme));
+            });
+            meta.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+          };
+
+          group.addEventListener('click', (event) => {
+            if (!(event.target instanceof Element)) return;
+            const button = event.target.closest('[data-set-theme]');
+            if (!button) return;
+
+            if (requested) {
+              const url = new URL(location.href);
+              url.searchParams.delete('theme');
+              history.replaceState(history.state, '', url);
+              requested = null;
+            }
+
+            const theme = button.dataset.setTheme;
+            if (theme !== saved) {
+              saved = theme;
+              try {
+                localStorage.setItem(key, theme);
+              } catch {
+                /* 当前页面仍可使用所选配色。 */
+              }
+            }
+            sync();
+          });
+
+          const syncSaved = () => {
+            const stored = readTheme();
+            if (stored !== undefined) saved = stored;
+            sync();
+          };
+
+          dark.addEventListener('change', sync);
+          window.addEventListener('storage', (event) => {
+            if (event.key === key || event.key === null) syncSaved();
+          });
+          window.addEventListener('pageshow', (event) => {
+            if (event.persisted) syncSaved();
+          });
+
+          sync();
+        }, { once: true });
       })();
     </script>
   </head>
@@ -74,7 +138,7 @@ const year = zhYear(new Date().getFullYear());
     <a class="skip-link" href="#main">跳到正文</a>
     <Nav />
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -82,7 +146,6 @@ const year = zhYear(new Date().getFullYear());
       <div class="shell colophon__inner">
         <p class="colophon__brand">知遥 <span>REALIMOTE</span></p>
         <nav class="colophon__nav" aria-label="页脚">
-          <a href="/rss.xml">RSS</a>
           <a href="/about/">自述</a>
         </nav>
         <p>{year}</p>
@@ -90,87 +153,56 @@ const year = zhYear(new Date().getFullYear());
     </footer>
 
     <script>
-      const root = document.documentElement;
-      const colors: Record<string, string> = { xuanzhi: '#f7f3e9', qingci: '#e8efe9', xuanmo: '#151419' };
-      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const effects = window.matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+      const surfaceSelector = '.glass--live, [data-ink]';
+      let frame = 0;
+      let surface: HTMLElement | null = null;
+      let x = 0;
+      let y = 0;
 
-      const syncTheme = (theme: string) => {
-        root.setAttribute('data-theme', theme);
-        document.querySelectorAll('[data-set-theme]').forEach((button) => {
-          button.setAttribute('aria-pressed', String(button.getAttribute('data-set-theme') === theme));
-        });
-        if (themeColor) themeColor.setAttribute('content', colors[theme] || colors.xuanzhi);
+      const paint = () => {
+        frame = 0;
+        if (!surface) return;
+        const { left, top } = surface.getBoundingClientRect();
+        surface.style.setProperty('--pointer-x', `${x - left}px`);
+        surface.style.setProperty('--pointer-y', `${y - top}px`);
+        if (surface.classList.contains('glass--live')) surface.setAttribute('data-glass-lit', '');
       };
 
-      document.querySelectorAll('[data-set-theme]').forEach((button) => {
-        button.addEventListener('click', () => {
-          const theme = button.getAttribute('data-set-theme');
-          if (!theme) return;
-          syncTheme(theme);
-          try {
-            localStorage.setItem('realimote-theme', theme);
-          } catch {
-            /* 隐私模式下忽略 */
-          }
-        });
-      });
-
-      syncTheme(root.getAttribute('data-theme') || 'xuanzhi');
-
-      const menuButton = document.querySelector('[data-menu]');
-      const navPanel = document.getElementById('nav-panel');
-
-      const closeMenu = () => {
-        if (!menuButton || !navPanel) return;
-        menuButton.setAttribute('aria-expanded', 'false');
-        navPanel.hidden = true;
+      const track = (event: PointerEvent) => {
+        const next = event.pointerType !== 'touch' && event.target instanceof Element
+          ? event.target.closest<HTMLElement>(surfaceSelector)
+          : null;
+        if (surface !== next) {
+          surface?.removeAttribute('data-glass-lit');
+          surface = next;
+        }
+        if (!surface) return;
+        x = event.clientX;
+        y = event.clientY;
+        if (!frame) frame = requestAnimationFrame(paint);
       };
 
-      if (menuButton && navPanel) {
-        menuButton.addEventListener('click', () => {
-          const open = menuButton.getAttribute('aria-expanded') === 'true';
-          menuButton.setAttribute('aria-expanded', String(!open));
-          navPanel.hidden = open;
-        });
+      const syncEffects = () => {
+        if (effects.matches) {
+          document.addEventListener('pointerover', track, { passive: true });
+          document.addEventListener('pointermove', track, { passive: true });
+        } else {
+          document.removeEventListener('pointerover', track);
+          document.removeEventListener('pointermove', track);
+          cancelAnimationFrame(frame);
+          frame = 0;
+          surface?.removeAttribute('data-glass-lit');
+          surface = null;
+          document.querySelectorAll<HTMLElement>(surfaceSelector).forEach((element) => {
+            element.style.removeProperty('--pointer-x');
+            element.style.removeProperty('--pointer-y');
+          });
+        }
+      };
 
-        navPanel.addEventListener('click', (event) => {
-          if (event.target instanceof Element && event.target.closest('a')) closeMenu();
-        });
-
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape') closeMenu();
-        });
-      }
-
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        let frame = 0;
-        const pending = new Map();
-
-        document.addEventListener(
-          'pointermove',
-          (event) => {
-            if (!(event.target instanceof Element)) return;
-            const ink = event.target.closest('[data-ink]');
-            const glass = event.target.closest('.glass--live');
-
-            if (ink) pending.set(ink, { x: event.clientX, y: event.clientY, kind: 'ink' });
-            if (glass) pending.set(glass, { x: event.clientX, y: event.clientY, kind: 'glass' });
-            if (frame) return;
-
-            frame = requestAnimationFrame(() => {
-              pending.forEach((point, element) => {
-                const rect = element.getBoundingClientRect();
-                const prefix = point.kind === 'ink' ? '--m' : '--g';
-                element.style.setProperty(`${prefix}x`, `${point.x - rect.left}px`);
-                element.style.setProperty(`${prefix}y`, `${point.y - rect.top}px`);
-              });
-              pending.clear();
-              frame = 0;
-            });
-          },
-          { passive: true },
-        );
-      }
+      if (effects.matches) syncEffects();
+      effects.addEventListener('change', syncEffects);
     </script>
 
     <style>
@@ -200,11 +232,6 @@ const year = zhYear(new Date().getFullYear());
         color: var(--ink-3);
         font-size: 0.9em;
         letter-spacing: 0.3em;
-      }
-
-      .colophon__nav {
-        display: flex;
-        gap: 1.4rem;
       }
 
       .colophon__nav a {

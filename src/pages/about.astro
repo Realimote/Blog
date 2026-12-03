@@ -26,26 +26,22 @@ import { site } from '@/data/site';
 
     <div class="about__body">
       <p class="about__intro">
-        我是知遥，网名 Realimote，一个个人开发者。这里是我的个人博客，用来记录软件、系统与桌面，以及那些值得写下来的过程。
+        我是知遥，网名 Realimote，一个个人开发者。这里记下我用过的工具、改过的配置，以及动手时碰到的问题。
       </p>
 
       <section class="about__section">
-        <h2>现在</h2>
-        <ul>
-          <li>重做这个站点的视觉系统：纸墨、玻璃、册页。</li>
-          <li>整理几篇还没写完的日志。</li>
-          <li>把日常用的工具再收紧一点。</li>
-        </ul>
-      </section>
-
-      <section class="about__section">
         <h2>日常</h2>
-        <p>Arch Linux · Niri · Kitty · Neovim。KDE Plasma 留作视觉实验。</p>
+        <p>
+          桌面运行在 Arch Linux 上。Shorin-Niri 管窗口，Waybar 做面板，Kitty 做终端。
+          配置文件和相关笔记收在<a href="/rice/">案头</a>。
+        </p>
       </section>
 
       <section class="about__section">
         <h2>联系</h2>
-        <p><a href="/rss.xml">RSS</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        {site.contactEmails.map((email) => (
+          <p><a href={`mailto:${email}`}>{email}</a></p>
+        ))}
       </section>
 
       <span class="seal about__seal" aria-hidden="true">遥</span>
@@ -131,28 +127,11 @@ import { site } from '@/data/site';
     vertical-align: 0.35em;
   }
 
-  .about__section p,
-  .about__section li {
+  .about__section p {
+    margin-top: 0.7rem;
     color: var(--ink-2);
     font-size: var(--text-base);
     line-height: var(--leading-body);
-  }
-
-  .about__section p {
-    margin-top: 0.7rem;
-  }
-
-  .about__section ul {
-    margin-top: 0.7rem;
-    padding-left: 1.35em;
-  }
-
-  .about__section li {
-    margin-block: 0.2em;
-  }
-
-  .about__section li::marker {
-    color: var(--cinnabar);
   }
 
   .about__section a {

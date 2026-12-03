@@ -1,90 +1,23 @@
 # 技术路线
 
-**结论先行**：维持「Astro 静态 + Git 内容管线 + Cloudflare Pages」，不转向 XinBlog 式的动态全栈；它的功能点子按静态兼容的方式选择性吸收。对比事实见 [research/xinblog.md](research/xinblog.md)（2026-11 快照，2026-11-22 复核）。
+公开博客由 Astro 在构建时生成静态页面，Markdown 和图片随 Git 版本化，Cloudflare Pages 承接部署。本地发布工具使用 Node.js，负责把写作成品接入同一条构建和部署流程。
 
-## 本站现状
+## 内容与搜索
 
-- Astro 7 静态输出，六路由；运行时依赖只有 `astro` 与 `@astrojs/rss`。
-- 内容 = `src/content/posts/` 的 Markdown（content collections + schema 校验），文件名即 URL，随 Git 版本化；RSS / sitemap / robots / 上一篇下一篇 / 篇内目次全部构建期生成。
-- 样式 = 手写 CSS tokens（宣纸 / 青瓷 / 玄墨三套同骨架色板）+ 组件 `<style>`；交互 = 原生脚本；JS 预算 < 30KB。
-- 字体自托管子集：文楷约 230KB + Maple Mono 约 43KB，`npm run fonts` 按站内用字重建。
-- 部署 = push → GitHub → Cloudflare Pages 构建 `dist/`；无服务器、无数据库、无 adapter、无追踪。
-- 硬约束见 [AGENTS.md](../AGENTS.md)：不新增依赖；中国风只做配色 / 排版 / 印章；玻璃只做浮动仪器；动效 120–200ms。
+- `src/content/posts/` 保存文章。文件名决定 URL，`src/lib/post-schema.ts` 定义文章字段，正文、日期与标签均来自 Markdown。
+- `src/lib/posts.ts` 统一读取已发布文章并按发布日期倒序排列。首页、目次、文章路由、站点地图和搜索索引共用这套查询。
+- `/blog/search-index.json` 在构建时生成。读者聚焦关键词框或打开带关键词的地址时，浏览器读取索引，按字段匹配和排序。标签筛选直接使用目次行的数据，`q` 和 `tag` 参数记录筛选状态。[搜索实现](search.md)
 
-## XinBlog 的路线（事实摘要）
+## 本地发布
 
-React 19 + Vite 的 CSR 单页应用：MUI + emotion 样式，正文存 Cloudflare D1（`posts.content` Markdown 字符串、封面 base64 入库），运行时 `react-markdown` 渲染；356KB 单文件 Worker + 4 个 D1 库 + 20 余个后台页；Live2D、点击粒子、场景特效、10 套主题预设。无 RSS、无归档路由、文章页无独立 title/canonical；声明的 Inter/Fira Code 从未加载，实际回退系统字体；聊天 WebSocket 服务未开源，clone 后不能完整自托管。MIT。
+`scripts/publish/` 提供只在本机回环地址监听的页面。上传时借用 Astro 的文章头解析器和公共字段校验。点击推送后，从远端生产分支创建临时检出，生成字体、检查并构建，通过后提交文章和字体。配置 Pages 只读凭据后，可回读生产部署状态。[本地发布配置](writing.md#本地发布页)
 
-## 逐维对比
+构建产物直接部署到静态托管服务。发布页、构建工具和部署凭据均在作者的本机环境使用。[部署指南](deploy.md)
 
-| 维度 | 知遥（本仓库） | XinBlog | 判定 |
-| --- | --- | --- | --- |
-| 内容管线 | Git + Markdown 文件，可 diff、可离线、可迁移 | D1 数据库 + 后台，导出成本高 | 静态胜：博客的核心资产是内容 |
-| SEO / 分享 | 构建期每页 meta / canonical / RSS / sitemap | CSR，`document.title` 恒为站名，无文章级 meta | 静态胜 |
-| 中文排版 | 18px/2.0、32–34 字行宽、自托管文楷、着重号与页边批注 | ≈16.8px/1.8、系统字体、1200px 容器无行宽约束 | 本站胜，且是核心卖点 |
-| 首屏体量 | 产物约 680KB，首屏字体 ≤ 400KB，JS < 30KB | MUI + recharts + katex + Live2D 404KB + logo 510KB + Worker 356KB，首屏依赖 API 往返 | 静态胜 |
-| 功能密度 | 六路由 + 三配色 + RSS/sitemap | 搜索 / 评论 / 音乐 / 友链 / 留言墙 / 聊天 / AI / 统计 / 后台 | XinBlog 胜，但多数与「内容为主的博客」无关 |
-| 维护成本 | 无后端、无数据库、无鉴权面 | D1 schema + Worker + 三级权限，快速迭代期接口易变 | 静态胜 |
-| 自托管完整性 | clone 即完整 | 聊天服务未开源、建表需手工 | 静态胜 |
-| 视觉定制 | 设计宪法约束下的三套色板 | 10 预设 + 渐变卡片 + 特效 | 定位不同：本站的克制是刻意的 |
+## 样式与维护
 
-## 取舍决策
+- 设计令牌在 `src/styles/tokens.css`。三个主题使用同一套配色角色，页面沿用纸面、玻璃导航和册页结构。[工程与设计约束](../AGENTS.md)
+- 字体生成脚本在 `scripts/fonts/`。文楷扫描站点与发布页文本，Maple Mono 扫描文章代码。新增或修改文章后运行 `npm run fonts`，刷新 Git 中的子集。
+- 验收运行 `npm run check` 和 `npm run build`，检查六类公开页面、手机布局、字体与减少动态效果设置。公开页面 JavaScript 预算小于 30 KB，首屏字体预算不超过 400 KB。
 
-**维持静态路线。** 理由：
-
-1. 目标是「可直接开源的个人博客样式 Demo」+ 内容为主。内容管线倒置（进数据库）会丢掉 Git 版本化与离线写作，得不偿失。
-2. XinBlog 的功能密度以 SEO、中文排版、首屏体量、维护成本为代价——这四项恰是本站的卖点与 AGENTS.md 硬约束。
-3. 「零服务器成本」两者都做到，静态更彻底：连数据库和 Worker 都不需要。
-
-**吸收（静态兼容形式）**：
-
-- 站内搜索：构建期生成索引 JSON + 原生 JS 过滤。XinBlog 是拉全量文章再前端过滤；静态站可以做得更小更快。→ P1。
-- 友链：静态页 + 数据文件即可，不需要数据库。→ P2 可选。
-- 主题参数化的思路已有对应物（三套色板）；不扩成 10 套预设，设计宪法不允许渐变卡片路线。
-
-**不吸收（及原因）**：
-
-- D1 存正文 / 后台管理：内容管线倒置，丢版本化。
-- React / MUI / CSR：SEO 与体量劣势，违反「不新增依赖」。
-- Live2D、点击粒子、场景特效、渐变卡片：AGENTS.md 禁止环境装饰与渐变光晕。
-- 封面 base64 入库：图片走 `public/images/`，仓库即资产。
-- 音乐播放器 / 聊天 / 留言墙 / AI 写作：与内容为主的定位无关（播放器虽在玻璃允许清单里，现阶段不做）。
-- PWA：XinBlog 自身是半成品（manifest 404）；静态站离线价值低。
-
-**真实差距只有一处：评论。** 选项 a) 不做评论，页脚留邮箱（默认，符合「静」的定位与无追踪承诺）；b) giscus（GitHub Discussions 承载，引入外部脚本与第三方隐私面，需要单独拍板）。→ 决策点。
-
-## 路线图
-
-### P0 开源准备
-
-1. `LICENSE` 定稿（建议 MIT，与 Astro MIT、字体 OFL 相容；README 目前「待定」）。**待拍板**。
-2. CI 守门：`.github/workflows/ci.yml` 跑 `npm ci && npm run check && npm run build`（deploy.md 已列为可选，开源前转必做）。
-3. 用 `scripts/screenshot.mjs` 重拍六路由截图（旧 `.preview/` 截图已清理），做「遮住 logo」盲测；README 可放 1–2 张。
-4. 域名对齐：确定 `realimote.com` / `realimote.dev` / `*.pages.dev`，设 `SITE_URL`，按 [deploy.md](deploy.md) 推 GitHub 建 Pages 项目。**待拍板**。
-
-### P1 内容与搜索
-
-5. 写第一批真实文章（现有 6 篇是排版样本，正文不改）；每次内容变更后 `npm run fonts`。
-6. 站内搜索：构建期 `index.json`（标题 / 摘要 / 标签 / 正文关键词）+ 原生 JS，新增 JS ≤ 10KB，零依赖。
-7. 字体子集覆盖核对：`scripts/build-wenkai.mjs` 的 sources 必须覆盖所有含站内用字的源文件（审计若发现缺字即修）。
-
-### P2 可选交互（逐项拍板，不得破坏约束）
-
-8. 评论：无（邮箱）vs giscus。
-9. 友链页。
-10. Cloudflare Web Analytics（无 cookie）：与「无追踪」表述的一致性先想清楚。
-
-### 持续护栏
-
-- JS < 30KB、首屏字体 ≤ 400KB；`check` + `build` 全绿；六路由验收。
-- 内容变更必跑 `npm run fonts` 并连同 woff2 提交。
-- Astro 7.x 补丁随升；大版本升级单独评估，不顺手升。
-
-## 决策点（待作者拍板）
-
-| 事项 | 选项 | 建议 |
-| --- | --- | --- |
-| LICENSE | MIT / 其他 / 暂不开源 | MIT |
-| 最终域名 | realimote.com / realimote.dev / pages.dev | 已有域名则对齐之 |
-| 评论 | 无（邮箱）/ giscus | 先无，保持「静」 |
-| 统计 | 无 / Cloudflare Web Analytics | 先无 |
+开源前仍需确认代码许可与正式域名。早期对其他博客架构的调研记录可在 Git 提交 `ec3cd05` 中查阅。

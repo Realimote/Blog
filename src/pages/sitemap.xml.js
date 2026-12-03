@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '@/lib/posts';
 import { site } from '@/data/site';
 
 const escapeXml = (value) =>
@@ -11,9 +11,7 @@ const escapeXml = (value) =>
 
 export async function GET({ site: configuredSite }) {
   const base = (configuredSite ?? site.url).toString().replace(/\/$/, '');
-  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-  );
+  const posts = await getPublishedPosts();
 
   const urls = [
     { loc: `${base}/`, lastmod: posts[0]?.data.pubDate, priority: '1.0' },

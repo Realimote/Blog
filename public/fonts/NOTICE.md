@@ -6,7 +6,7 @@
 - 字体：LXGW WenKai GB Screen（Version 1.250）
 - 版权：Copyright 2021 LXGW；Copyright 2020 The Klee Project Authors
 - 许可：SIL Open Font License 1.1，全文见 [OFL-1.1.txt](OFL-1.1.txt)
-- 子集由 `scripts/build-wenkai.mjs` 生成：只裁剪字符集，未修改字形。
+- 子集由 `scripts/fonts/build-wenkai.mjs` 生成，仅裁剪字符集。
 
 ## JetBrains Maple Mono
 
@@ -15,4 +15,4 @@
 - 上游：https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono
 - 组成：JetBrains Mono + Maple Mono（中日字形）
 - 许可：SIL Open Font License 1.1，全文见 [OFL-1.1.txt](OFL-1.1.txt)
-- 子集由 `scripts/build-code-font.mjs` 生成：只裁剪字符集，未修改字形。
+- 子集由 `scripts/fonts/build-code-font.mjs` 生成，仅裁剪字符集。

@@ -4,14 +4,19 @@ import { zhDate, zhIssue } from '@/lib/zh';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
+  searchable?: boolean;
 }
 
-const { posts } = Astro.props;
+const { posts, searchable = false } = Astro.props;
 ---
 
 <ol class="entries">
   {posts.map((post) => (
-    <li class="entry">
+    <li
+      class="entry"
+      data-post-id={searchable ? post.id : undefined}
+      data-post-tags={searchable ? JSON.stringify(post.data.tags) : undefined}
+    >
       <a href={`/blog/${post.id}/`} data-ink>
         <span class="entry__no">{zhIssue(post.data.issue)}</span>
         <span class="entry__title">{post.data.title}</span>
@@ -49,7 +54,7 @@ const { posts } = Astro.props;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), var(--wash), transparent 70%);
+    background: radial-gradient(14rem circle at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--wash), transparent 70%);
     opacity: 0;
     transition: opacity var(--dur) var(--ease);
   }

@@ -9,11 +9,12 @@
     "build": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "check": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro check",
-    "fonts": "node scripts/build-wenkai.mjs && node scripts/build-code-font.mjs"
+    "check:search": "node scripts/search-check.mjs",
+    "fonts": "node scripts/fonts/build-wenkai.mjs && node scripts/fonts/build-code-font.mjs",
+    "publish": "node scripts/publish/server.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "astro": "^7.4.2"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

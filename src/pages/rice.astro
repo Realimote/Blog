@@ -1,33 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
 import Site from '@/layouts/Site.astro';
+import { getPublishedPosts } from '@/lib/posts';
 import { zhIssue } from '@/lib/zh';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getPublishedPosts();
 const volume = posts[0] ? zhIssue(posts[0].data.issue) : '一';
 
 const specs = [
   { label: '系统', value: 'Arch Linux' },
-  { label: '窗口', value: 'Niri · Shorin-Niri' },
-  { label: '顶栏', value: 'DMS' },
+  { label: '窗口', value: 'Shorin-Niri' },
+  { label: '面板', value: 'Waybar' },
   { label: '终端', value: 'Kitty' },
-  { label: '编辑', value: 'Neovim' },
-  { label: '实验', value: 'KDE Plasma 6' },
+  { label: '配色', value: 'Matugen' },
 ];
 
 const tree = [
-  { path: 'niri/config.kdl', note: '布局、输入、窗口规则' },
-  { path: 'niri/binds.kdl', note: '键盘优先的导航' },
-  { path: 'kitty/kitty.conf', note: '字体、配色、透明度' },
-  { path: 'neovim/init.lua', note: '编辑器与 LSP' },
-  { path: 'plasma/notes.md', note: '视觉实验记录' },
-  { path: 'wallpapers/', note: '图片来源与取色' },
+  { path: 'niri/config.kdl', note: '配置入口、输入设备和自启动' },
+  { path: 'niri/binds.kdl', note: '切换窗口、工作区和应用' },
+  { path: 'niri/layout.kdl', note: '列宽、间距和焦点环' },
+  { path: 'niri/rule.kdl', note: '浮动窗口与应用规则' },
+  { path: 'kitty/kitty.conf', note: '终端字体、留白和透明度' },
+  { path: 'matugen/config.toml', note: '配色模板及输出位置' },
 ];
 ---
 
-<Site title="案头 · 知遥" description="知遥的桌面：Arch Linux、Niri、Kitty 与 KDE Plasma。">
+<Site title="案头 · 知遥" description="知遥在 Arch Linux 上的桌面配置，记录 Niri、Waybar、Kitty 与 Matugen 的分工。">
   <article class="desk">
     <header class="desk__head">
       <p class="desk__meta">
@@ -38,8 +35,7 @@ const tree = [
 
       <h1 class="desk__title">案头</h1>
       <p class="desk__lede">
-        桌面也是长期维护的软件。<br />
-        把每天要用的工具、快捷键和信息层级，整理成一套可维护的系统。
+        用 Niri 把窗口沿水平方向排开，用 Waybar 看工作区和系统状态。这里记下这套桌面的配置入口。
       </p>
     </header>
 
@@ -54,7 +50,8 @@ const tree = [
       </dl>
 
       <section class="desk__section">
-        <h2>配置</h2>
+        <h2>配置文件</h2>
+        <p>以下路径相对于 <code>~/.config/</code>。</p>
         <ul>
           {tree.map((item) => (
             <li>
@@ -66,11 +63,15 @@ const tree = [
       </section>
 
       <section class="desk__section">
-        <h2>取舍</h2>
+        <h2>桌面笔记</h2>
         <p>
-          不是把桌面做成一张壁纸，而是把每天要用的工具、快捷键和信息层级整理成一套可维护的系统。好看的桌面应该退到内容后面。
+          <a class="ink-link" href="/blog/arch-niri-shorin-desktop/" data-ink>Niri 桌面笔记</a>
+          记录列宽、快捷键与浮动窗口。
         </p>
-        <p class="desk__pending">桌面截图与交互预览还在整理。</p>
+        <p>
+          <a class="ink-link" href="/blog/terminal-aesthetics-kitty/" data-ink>Kitty 终端笔记</a>
+          记录字体、透明度与配色。
+        </p>
       </section>
 
       <span class="seal desk__seal" aria-hidden="true">遥</span>
@@ -176,6 +177,11 @@ const tree = [
     line-height: var(--leading-body);
   }
 
+  .desk__section code {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
   .desk__section ul {
     margin-top: 0.7rem;
     border-top: 1px solid var(--rule);
@@ -200,12 +206,6 @@ const tree = [
     color: var(--ink-3);
     font-size: var(--text-xs);
     letter-spacing: 0.06em;
-  }
-
-  .desk__pending {
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.08em;
   }
 
   .desk__seal {

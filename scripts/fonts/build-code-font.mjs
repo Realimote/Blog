@@ -1,13 +1,4 @@
-/**
- * 生成 JetBrains Maple Mono 的代码用字子集。
- *
- * 全量 Regular 约 18MB；这里只取文章代码块与行内代码实际用到的字符。
- * 需要完整 TTF：
- *   https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono/releases
- * 运行：
- *   MAPLE_TTF=/path/to/JetBrainsMapleMono-Regular.ttf npm run fonts
- */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import subsetFont from 'subset-font';
 
 const ttfPath =
@@ -19,8 +10,8 @@ const chars = new Set();
 for (let code = 32; code <= 126; code += 1) chars.add(String.fromCharCode(code));
 for (const char of '，。、：；！？「」『』（）《》—…·“”‘’　') chars.add(char);
 
-for (const file of readdirSync('src/content/posts')) {
-  const text = readFileSync(`src/content/posts/${file}`, 'utf8');
+for (const file of globSync('src/content/posts/**/*.md').sort()) {
+  const text = readFileSync(file, 'utf8');
   const fences = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((match) => match[1]);
   const inline = [...text.matchAll(/`([^`\n]+)`/g)].map((match) => match[1]);
 

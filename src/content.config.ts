@@ -1,20 +1,10 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
+import { postSchema } from './lib/post-schema';
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    category: z.enum(['开发', 'Linux']),
-    tags: z.array(z.string()).default([]),
-    issue: z.string(),
-    reading: z.number(),
-    draft: z.boolean().default(false),
-  }),
+  schema: postSchema,
 });
 
 export const collections = { posts };

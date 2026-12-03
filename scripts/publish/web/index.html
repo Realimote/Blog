@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>推送文章 · 知遥</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <main class="publisher">
+      <header>
+        <p>知遥 / 本地发布</p>
+        <h1>推送文章</h1>
+      </header>
+
+      <form id="publish-form">
+        <label class="publisher__upload" id="drop-area" for="article-file">
+          <span>拖入一篇 Markdown，或选择文件</span>
+          <input id="article-file" type="file" accept=".md,text/markdown" />
+        </label>
+        <p class="publisher__error" id="upload-status" role="status" hidden></p>
+
+        <section id="article" aria-labelledby="article-title" hidden>
+          <h2 id="article-title"></h2>
+          <dl>
+            <div><dt>文件</dt><dd id="article-name"></dd></div>
+            <div><dt>日期</dt><dd id="article-date"></dd></div>
+            <div><dt>地址</dt><dd id="article-path"></dd></div>
+          </dl>
+          <label class="publisher__tags" for="article-tags">标签 <span>每行一个</span></label>
+          <textarea id="article-tags" rows="3" placeholder="例如 Astro"></textarea>
+        </section>
+
+        <button type="submit" id="publish-button" disabled>推送</button>
+      </form>
+
+      <section class="publisher__result" id="job" aria-label="推送状态" hidden>
+        <p id="job-status" role="status"></p>
+        <p id="job-commit" hidden></p>
+        <a id="job-link" class="ink-link" target="_blank" rel="noopener" hidden></a>
+        <details id="job-details" hidden>
+          <summary>查看错误详情</summary>
+          <pre id="job-log"></pre>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

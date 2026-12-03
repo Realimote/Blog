@@ -50,7 +50,6 @@
   line-height: 1.45;
   letter-spacing: 0.03em;
   counter-increment: section;
-  scroll-margin-top: 6.5rem;
 }
 
 .prose h3 {
@@ -58,7 +57,6 @@
   font-size: 1.2rem;
   line-height: 1.6;
   letter-spacing: 0.02em;
-  scroll-margin-top: 6.5rem;
 }
 
 .prose h4 {
@@ -197,12 +195,6 @@
   letter-spacing: 0.04em;
 }
 
-.code__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
 .code__copy {
   color: var(--ink-3);
   font-family: var(--font-wenkai);
@@ -212,7 +204,7 @@
 }
 
 .code__copy:hover {
-  color: var(--cinnabar);
+  color: var(--action);
 }
 
 /* 页边注：章节号只出现在宽屏的左页边。 */

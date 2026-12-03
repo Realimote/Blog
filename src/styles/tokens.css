@@ -24,7 +24,6 @@
   --radius-lg: 20px;
 
   --dur: 180ms;
-  --dur-slow: 260ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --seal-ink: #f7f3e9;
@@ -33,6 +32,14 @@
   --swatch-xuanzhi: #f7f3e9;
   --swatch-qingci: #e8efe9;
   --swatch-xuanmo: #151419;
+
+  --glass-outline: color-mix(in oklab, var(--glass-shadow) 60%, transparent);
+  --glass-fill: color-mix(in srgb, var(--paper) 74%, transparent);
+  --glass-rebound: color-mix(in oklab, var(--glass-hi) 48%, transparent);
+  --glass-pointer: color-mix(in oklab, var(--glass-hi) 32%, transparent);
+  --glass-hover: color-mix(in oklab, var(--ink) 7%, transparent);
+  --glass-selection: color-mix(in oklab, var(--ink) 12%, transparent);
+  --glass-press: color-mix(in oklab, var(--ink) 17%, transparent);
 }
 
 /* 宣纸：暖白纸底，朱砂做记号，青做动作。 */
@@ -53,11 +60,10 @@
   --wash: color-mix(in oklab, var(--ink) 8%, transparent);
 
   --code-bg: #ece3d1;
-  --glass-fill: rgba(255, 253, 247, 0.4);
-  --glass-edge: rgba(255, 255, 255, 0.62);
-  --glass-hi: rgba(255, 255, 255, 0.8);
-  --glass-sheen: rgba(255, 255, 255, 0.18);
-  --glass-shadow: oklch(0.26 0.02 70 / 0.22);
+  --glass-edge: rgba(255, 253, 247, 0.44);
+  --glass-hi: rgba(255, 253, 247, 0.96);
+  --glass-sheen: rgba(255, 253, 247, 0.22);
+  --glass-shadow: oklch(0.26 0.02 70 / 0.26);
 }
 
 /* 青瓷：月白釉底，青灰题字。 */
@@ -77,11 +83,10 @@
   --wash: color-mix(in oklab, var(--ink) 8%, transparent);
 
   --code-bg: #d6e3da;
-  --glass-fill: rgba(251, 254, 251, 0.38);
-  --glass-edge: rgba(255, 255, 255, 0.6);
-  --glass-hi: rgba(255, 255, 255, 0.78);
-  --glass-sheen: rgba(255, 255, 255, 0.16);
-  --glass-shadow: oklch(0.26 0.015 180 / 0.2);
+  --glass-edge: rgba(251, 254, 251, 0.42);
+  --glass-hi: rgba(251, 254, 251, 0.94);
+  --glass-sheen: rgba(251, 254, 251, 0.2);
+  --glass-shadow: oklch(0.26 0.015 180 / 0.24);
 }
 
 /* 玄墨：松烟墨底，月白题字。 */
@@ -101,9 +106,8 @@
   --wash: color-mix(in oklab, var(--ink) 7%, transparent);
 
   --code-bg: #111015;
-  --glass-fill: rgba(246, 242, 232, 0.06);
-  --glass-edge: rgba(246, 242, 232, 0.14);
-  --glass-hi: rgba(246, 242, 232, 0.18);
-  --glass-sheen: rgba(246, 242, 232, 0.06);
-  --glass-shadow: oklch(0.06 0.01 280 / 0.6);
+  --glass-edge: rgba(246, 242, 232, 0.12);
+  --glass-hi: rgba(246, 242, 232, 0.37);
+  --glass-sheen: rgba(246, 242, 232, 0.08);
+  --glass-shadow: oklch(0.06 0.01 280 / 0.64);
 }

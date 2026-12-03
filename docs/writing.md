@@ -1,108 +1,81 @@
 # 写文章
 
-文章是 `src/content/posts/` 下的 Markdown。**文件名就是 URL**：`my-new-post.md` → `/blog/my-new-post/`。文件名用 ASCII，标题可以用中文。
+在 `src/content/posts/` 新建 Markdown 文件。文件名用小写英文字母、数字和连字符。`my-new-post.md` 的发布地址为 `/blog/my-new-post/`。
 
-首页目次、`/blog/`、文章页、RSS、sitemap、上一篇/下一篇、篇内目次都由内容集合自动生成，不需要手动登记。
+## 文章模板
 
-## 最短流程
-
-1. 在 `src/content/posts/` 新建 `your-slug.md`（或复制一篇旧文）。
-2. 填 frontmatter。
-3. 写正文，用 `##` 分节。
-4. 运行 **`npm run fonts`**（重要，见下文「字体子集」）。
-5. `npm run dev` 预览；完成后 `npm run build`。
-
-## Frontmatter
-
-```yaml
+```markdown
 ---
 title: '文章标题'
-description: '一句话摘要。会出现在文章开头、页面描述和 RSS。'
-pubDate: 2026-11-10
-# updatedDate: 2026-11-12   # 可选，只影响 sitemap 的 lastmod
-category: 开发              # 只能是「开发」或「Linux」
+description: '一句话摘要。'
+pubDate: 2026-11-30
+category: 开发
 tags: [Astro, CSS]
-issue: '007'                # 三位数字：首页卷次、文章「第〇〇七记」
-reading: 8                  # 预计阅读分钟数
-draft: false                # true 时不出现在任何列表、RSS、sitemap
+issue: '003'
+reading: 5
+draft: false
 ---
+
+这里写正文。
+
+## 第一节
+
+用 Markdown 写作。
 ```
 
-| 字段 | 必填 | 作用 |
-| --- | --- | --- |
-| `title` | 是 | 文章 h1、目次、`<title>`、分享标题 |
-| `description` | 是 | 文章开头 deck、meta description、RSS 摘要 |
-| `pubDate` | 是 | 排序（新→旧）、中文日期、RSS 时间 |
-| `updatedDate` | 否 | sitemap 的 lastmod；页面暂不显示 |
-| `category` | 是 | 目次里的分类；只允许「开发 / Linux」 |
-| `tags` | 否 | 卷末标签、RSS categories |
-| `issue` | 是 | 首页「第〇〇六卷」与文章「第〇〇六记」 |
-| `reading` | 是 | 文章头部的「N 分钟」 |
-| `draft` | 否 | 草稿，默认 `false` |
+| 字段 | 用法 |
+| --- | --- |
+| `title`、`description` | 必填。篇名和摘要也用于页面元信息。 |
+| `pubDate` | 必填。发布日期决定目次顺序。 |
+| `category` | 必填。可填 `开发` 或 `Linux`。 |
+| `issue` | 必填。接续已发布文章的编号，用字符串保留前导零，如 `'003'`。首页卷次取最近一篇的编号。 |
+| `reading` | 必填。手动填写预计阅读分钟数。 |
+| `tags` | 可省略。填写文字列表，用于卷末和目次筛选。 |
+| `updatedDate` | 可省略。用于站点地图的最后更新日期。 |
+| `draft` | 可省略，默认 `false`。设为 `true` 后进入草稿状态。 |
 
-`issue` 取最新一篇的编号作为首页卷次，所以新文章用递增编号（`007`、`008`）即可。
+## 正文与标签
 
-## 正文写法
+- 用 `##` 分节。至少两个二级标题时，文章页会生成篇内目次。代码块注明语言，页面会显示语言标签与复制按钮。
+- `**强调**` 用朱砂色标记，`*强调*` 显示着重号。普通链接、引用和表格均使用正文样式。
+- 正文使用标准 Markdown。配图可放到 `public/images/`，用 `![说明](/images/example.png)` 引用。需要图注时可用 `figure`、`img` 和 `figcaption`。
+- 点击卷末标签会打开带筛选条件的目次。关键词结果按相关度排序，并显示高亮片段。可结合标签筛选，或分享浏览器地址栏里的结果链接。[搜索说明](search.md)
 
-- **`##` 分节**：自动生成「本篇目次」（≥2 个 `##` 时显示）和宽屏左页边的章节号（一、二、三）。`###` 不进目次，只做层级。
-- **`**强调**`**：渲染成朱批红，不是加粗。一篇文章里不要用太多。
-- **`*强调*`**：渲染成中文着重号（字下小点）。
-- **引用 `>`**：左侧朱砂竖线。
-- **列表**：符号是朱砂色。
-- **代码**：用 ` ```语言 ` 围栏；代码块自动带语言标签和「复制」按钮，语法色随三套配色切换。行内代码用单个反引号。
-- **图片**：放进 `public/images/`（首次放图时创建目录），正文用 `![说明](/images/foo.png)`；需要图注时写原生 HTML：
-  ```html
-  <figure>
-    <img src="/images/foo.png" alt="说明" />
-    <figcaption>图注</figcaption>
-  </figure>
-  ```
-- **链接**：普通 Markdown 链接，自动下划线，悬停变朱砂。
-- **表格**：Markdown 管道表格可用（Astro 默认启用 GFM）；原生 `<table>` 也走同一套纸面样式。
-- **不需要写**：目录、阅读时间、上一篇/下一篇、卷末印章，都是自动的。
+## 本地发布页
 
-## 字体子集（最容易忘的一步）
-
-文楷是按站内实际用字裁剪的子集：`public/fonts/wenkai.woff2`（约 230KB / 947 字）。新文章出现新字时，**必须重新生成**：
+先配置对生产分支有写权限的 Git 远端，并准备下面两套完整 TTF。连接 Cloudflare Pages 后，推送生产分支会触发部署。[部署指南](deploy.md)
 
 ```bash
+npm run publish
+```
+
+打开 `http://127.0.0.1:4322/`，拖入或选择一篇按模板写好的 `.md` 文件。核对预览，按行编辑标签，点击「推送」。同名文件会被拒绝。文章处于草稿状态时，将 `draft` 改为 `false` 后再选文件。配图等资源按正常 Git 流程提交。
+
+工具在临时检出中准备依赖、重建字体、运行检查与构建，通过后将文章与字体一并推送。到了「已推送」阶段，可以从 Pages 看部署进度。配置了部署状态回读时，发布页会区分推送和实际部署结果。
+
+| 启动环境变量 | 用途 |
+| --- | --- |
+| `PUBLISH_REMOTE`、`PUBLISH_BRANCH` | 指定 Git 远端和生产分支，默认为 `origin`、`main`。 |
+| `PUBLISH_PORT` | 本地发布页端口，默认 `4322`。 |
+| `SITE_URL` | 公开站点地址，用于生成发布后的文章链接。 |
+| `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_PAGES_PROJECT`、`CLOUDFLARE_API_TOKEN` | 三项一起设置可回读部署。令牌使用 `Pages Read` 权限，放在本机启动环境中。 |
+
+创建只读令牌的步骤见 [Cloudflare Pages API 文档](https://developers.cloudflare.com/pages/configuration/api/)。
+
+## 手动发布与字体
+
+新增或修改文章后都要重建字体子集。默认使用本机安装的完整字体，也可以传入 TTF 文件的路径。[霞鹜文楷 Screen 发布页](https://github.com/lxgw/LxgwWenKai-Screen/releases) · [JetBrains Maple Mono 发布页](https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono/releases)
+
+```bash
+WENKAI_TTF=/path/to/LXGWWenKaiGBScreen.ttf \
+MAPLE_TTF=/path/to/JetBrainsMapleMono-Regular.ttf \
 npm run fonts
 ```
 
-它会同时重建文楷和 Maple Mono 的代码子集（约 2 秒）：
+本机字体已处于脚本默认位置时，直接运行 `npm run fonts` 即可。之后用 `npm run dev` 预览，运行 `npm run check` 和 `npm run build`，提交文章及更新后的 `public/fonts/*.woff2`，再推送生产分支。
 
-- `public/fonts/wenkai.woff2`
-- `public/fonts/jetbrains-maple-mono.woff2`
+## 下线与删除
 
-不跑的话，新字会回退到系统里的其他字体，和正文不是同一套字形。
-
-- 默认读取本机安装的完整 TTF；换机器时用 `WENKAI_TTF=/path/to/LXGWWenKaiGBScreen.ttf MAPLE_TTF=/path/to/JetBrainsMapleMono-Regular.ttf npm run fonts`。
-- 生成后把两个 `.woff2` 一起提交。
-- 草稿文章也会被收进子集，所以可以在发布前先跑。
-- 只改标点或已有字可以不跑，但建议每次改完内容都跑一次。
-
-## 修改、下线与删除
-
-- **改标题 / 摘要 / 日期**：首页目次、`/blog/`、RSS、页面 `<title>` 会自动更新。
-- **改文件名**：URL 会变，旧链接会 404；发布后尽量不要改名。
-- **改 `pubDate`**：排序会变；首页卷次取最新一篇的 `issue`。
-- **临时下线**：`draft: true`。
-- **删除文章**：删掉 md 即可，列表、RSS、sitemap 会自动少一篇。
-
-## 新增分类
-
-`category` 目前只允许「开发」「Linux」。要加分类，改 `src/content.config.ts`：
-
-```ts
-category: z.enum(['开发', 'Linux', '随笔']),
-```
-
-目次和文章会自动显示新分类，不需要改页面。
-
-## 检查清单
-
-- [ ] 文件名是 ASCII，标题 / 摘要 / 日期 / 分类 / issue / reading 都填了
-- [ ] 用 `##` 分节，代码块写了语言
-- [ ] 跑了 `npm run fonts`
-- [ ] `npm run dev` 看过文章页、首页目次、`/blog/`
-- [ ] `npm run build` 通过
+- 临时下线时设置 `draft: true`。下次部署会从文章路由、目次、搜索和站点地图移除该文章。改回 `false` 后可恢复。
+- 删除文章前先检查站内引用，修正引用后删除 Markdown 文件并重新部署。已分享的地址会返回 404。
+- 修改文章文件名会改变 URL。若只需要修改显示篇名，编辑 `title` 即可。

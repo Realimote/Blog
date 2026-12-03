@@ -1,16 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
 import Site from '@/layouts/Site.astro';
 import EntryList from '@/components/EntryList.astro';
+import { getPublishedPosts } from '@/lib/posts';
 import { zhIssue, zhNumber, zhYear } from '@/lib/zh';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getPublishedPosts();
 
 const lead = posts[0];
 const year = lead ? lead.data.pubDate.getFullYear() : new Date().getFullYear();
 const volume = lead ? zhIssue(lead.data.issue) : '一';
+const tags = [...new Set(posts.flatMap(({ data }) => data.tags).filter((tag) => tag.trim()))]
+  .sort((a, b) => a.localeCompare(b, 'zh-CN'));
 ---
 
 <Site title="目次 · 知遥" description="知遥的全部日志，按时间倒序。">
@@ -25,13 +25,245 @@ const volume = lead ? zhIssue(lead.data.issue) : '一';
   </header>
 
   <div class="archive__list shell">
-    <EntryList posts={posts} />
+    <form class="archive__filters" id="archive-filters" role="search" hidden>
+      <label>
+        <span>关键词</span>
+        <input type="search" name="q" placeholder="篇名、摘要、正文或标签"
+          autocomplete="off" spellcheck="false" enterkeyhint="search" aria-keyshortcuts="/" />
+      </label>
+      <label hidden={tags.length === 0}>
+        <span>标签</span>
+        <select name="tag">
+          <option value="">全部标签</option>
+          {tags.map((tag) => <option value={tag}>{tag}</option>)}
+        </select>
+      </label>
+      <button type="submit">搜索</button>
+    </form>
+    <p class="archive__status" id="archive-status" role="status"></p>
+    <EntryList posts={posts} searchable />
   </div>
 
   <p class="archive__foot shell">
     <a class="ink-link" href="/" data-ink>回扉页</a>
   </p>
 </Site>
+
+<script>
+  import { buildExcerpt, buildFragment, renderFragment } from '../../lib/search/fragment';
+  import { FIELD_LABELS, indexDocs, scoreDoc } from '../../lib/search/score';
+  import { findMatches, normalize, parseQuery } from '../../lib/search/text';
+  import { SEARCH_INDEX_VERSION, type SearchDoc, type SearchIndex } from '../../lib/search/types';
+
+  const form = document.querySelector<HTMLFormElement>('#archive-filters')!;
+  const input = form.querySelector<HTMLInputElement>('[name="q"]')!;
+  const select = form.querySelector<HTMLSelectElement>('[name="tag"]')!;
+  const status = document.querySelector<HTMLElement>('#archive-status')!;
+  const list = document.querySelector<HTMLOListElement>('.archive__list .entries')!;
+  const rows = [...list.querySelectorAll<HTMLLIElement>('[data-post-id]')].map((row) => {
+    const title = row.querySelector<HTMLElement>('.entry__title')!;
+    return {
+      row,
+      title,
+      originalTitle: title.textContent ?? '',
+      tags: (JSON.parse(row.dataset.postTags!) as string[]).map(normalize),
+      snippet: undefined as HTMLSpanElement | undefined,
+    };
+  });
+  const rowsById = new Map(rows.map((item) => [item.row.dataset.postId!, item]));
+
+  let index: Promise<ReturnType<typeof indexDocs>> | undefined;
+  let indexReady = false;
+  let revision = 0;
+  let timer = 0;
+  let composing = false;
+  let submitted = { q: '', tag: '' };
+
+  function loadIndex() {
+    index ??= fetch(`/blog/search-index.json?v=${SEARCH_INDEX_VERSION}`, { cache: 'no-cache' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<SearchIndex>;
+      })
+      .then((payload) => {
+        if (payload.version !== SEARCH_INDEX_VERSION || !Array.isArray(payload.docs)) {
+          throw new Error();
+        }
+        const entries = indexDocs(payload.docs);
+        indexReady = true;
+        return entries;
+      })
+      .catch((error: unknown) => {
+        index = undefined;
+        throw error;
+      });
+    return index;
+  }
+
+  function showRows(items: typeof rows) {
+    const focused = document.activeElement;
+    const restoreFocus = focused instanceof HTMLElement && list.contains(focused);
+    list.replaceChildren(...items.map(({ row }) => row));
+    list.hidden = items.length === 0;
+    if (restoreFocus && list.contains(focused)) focused.focus({ preventScroll: true });
+  }
+
+  function showPlainRows(tag = '') {
+    const items = tag ? rows.filter(({ tags }) => tags.includes(tag)) : rows;
+    for (const item of items) {
+      if (item.snippet) {
+        item.title.textContent = item.originalTitle;
+        item.snippet.hidden = true;
+        item.snippet.replaceChildren();
+      }
+    }
+    showRows(items);
+    return items.length;
+  }
+
+  function snippetFor(doc: SearchDoc, terms: string[]) {
+    const excerpt = buildExcerpt(doc.body, terms);
+    if (excerpt.marks.length) return excerpt;
+    const summary = buildFragment(doc.summary, terms);
+    if (summary.marks.length) return summary;
+    const tags = doc.tags.filter((tag) => terms.some((term) => findMatches(normalize(tag), term).length));
+    if (tags.length) return buildFragment(tags.join('、'), terms);
+    return { text: [...doc.summary].slice(0, 96).join(''), marks: [] };
+  }
+
+  function showResults(entries: Awaited<ReturnType<typeof loadIndex>>, terms: string[], tag: string) {
+    const hits = entries.flatMap((entry) => {
+      const item = rowsById.get(entry.doc.id);
+      if (!item || (tag && !item.tags.includes(tag))) return [];
+      const match = scoreDoc(entry, terms);
+      return match ? [{ item, entry, ...match }] : [];
+    }).sort((a, b) => b.score - a.score || a.entry.order - b.entry.order);
+
+    for (const { item, entry, fields } of hits) {
+      renderFragment(item.title, buildFragment(item.originalTitle, terms));
+      if (!item.snippet) {
+        item.snippet = document.createElement('span');
+        item.snippet.className = 'entry__snippet';
+        item.title.parentElement!.append(item.snippet);
+      }
+      renderFragment(item.snippet, snippetFor(entry.doc, terms));
+      item.snippet.prepend(`${[...fields].map((field) => FIELD_LABELS[field]).join('、')} · `);
+      item.snippet.hidden = false;
+    }
+    showRows(hits.map(({ item }) => item));
+    return hits.length;
+  }
+
+  function urlFor({ q, tag }: typeof submitted) {
+    const url = new URL(location.href);
+    for (const [name, value] of Object.entries({ q, tag })) {
+      if (value.trim()) url.searchParams.set(name, value.trim());
+      else url.searchParams.delete(name);
+    }
+    return url.href;
+  }
+
+  function syncUrl(filters: typeof submitted, commit: boolean) {
+    try {
+      const next = urlFor(filters);
+      const previous = urlFor(submitted);
+      if (commit && next !== previous) {
+        // 输入时更新当前地址，提交时保留上一组已提交的筛选以供后退。
+        if (location.href !== previous) history.replaceState(history.state, '', previous);
+        history.pushState(null, '', next);
+        submitted = filters;
+      } else if (location.href !== next) {
+        history.replaceState(history.state, '', next);
+      }
+    } catch {
+      // 预览环境可能限制历史记录，列表仍可搜索。
+    }
+  }
+
+  const emptyMessage = '没有找到符合条件的文章。';
+
+  async function apply(mode: 'preview' | 'submit' | 'restore') {
+    window.clearTimeout(timer);
+    const current = ++revision;
+    const filters = { q: input.value, tag: select.value };
+    const terms = parseQuery(filters.q);
+    const tag = normalize(filters.tag);
+    if (mode !== 'restore') syncUrl(filters, mode === 'submit');
+
+    if (!terms.length) {
+      const count = showPlainRows(tag);
+      status.textContent = tag ? (count ? `找到 ${count} 篇文章。` : emptyMessage) : '';
+      return;
+    }
+
+    if (!indexReady) status.textContent = '正在搜索…';
+    try {
+      const entries = await loadIndex();
+      if (current !== revision) return;
+      const count = showResults(entries, terms, tag);
+      status.textContent = count ? `找到 ${count} 篇 · 按相关度排序` : emptyMessage;
+    } catch {
+      if (current !== revision) return;
+      showPlainRows();
+      status.textContent = '搜索暂不可用，请重试。';
+    }
+  }
+
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    const tag = normalize(params.get('tag') ?? '');
+    input.value = params.get('q') ?? '';
+    select.value = [...select.options].find((option) => normalize(option.value) === tag)?.value ?? '';
+    submitted = { q: input.value, tag: select.value };
+    void apply('restore');
+  }
+
+  function schedule() {
+    revision += 1;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => void apply('preview'), 120);
+  }
+
+  input.addEventListener('focus', () => void loadIndex().catch(() => {}), { once: true });
+  input.addEventListener('compositionstart', () => {
+    composing = true;
+    revision += 1;
+    window.clearTimeout(timer);
+  });
+  input.addEventListener('compositionend', () => {
+    composing = false;
+    schedule();
+  });
+  input.addEventListener('input', () => {
+    if (!composing) schedule();
+  });
+  input.addEventListener('keydown', (event) => {
+    if (composing || event.isComposing) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      input.value = '';
+      select.value = '';
+      void apply('preview');
+    }
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!composing) void apply('submit');
+  });
+  select.addEventListener('change', () => void apply('preview'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.target instanceof Element && event.target.closest('input, select, textarea, button, [contenteditable]')) return;
+    event.preventDefault();
+    input.focus();
+  });
+  window.addEventListener('popstate', restore);
+  form.hidden = false;
+  restore();
+</script>
 
 <style>
   .archive__head {
@@ -67,6 +299,81 @@ const volume = lead ? zhIssue(lead.data.issue) : '一';
     margin-top: clamp(2.5rem, 6vh, 4rem);
   }
 
+  .archive__filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 13rem) auto;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1.3rem;
+    font-size: var(--text-sm);
+  }
+
+  .archive__filters label {
+    display: grid;
+    min-width: 0;
+    gap: 0.25rem;
+    color: var(--ink-2);
+  }
+
+  .archive__filters label:has(input) {
+    grid-column: 1 / 2;
+  }
+
+  .archive__filters :is(input, select, button) {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .archive__filters input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+
+  .archive__filters button {
+    grid-column: -2 / -1;
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--paper);
+  }
+
+  .archive__status {
+    margin-bottom: 0.75rem;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+
+  .archive__status:empty {
+    margin: 0;
+  }
+
+  .archive__list :global([data-post-id]:has(.entry__snippet:not([hidden])) > a) {
+    row-gap: 0.35rem;
+  }
+
+  .archive__list :global(.entry__snippet) {
+    grid-column: 2 / -1;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+    line-height: 1.7;
+  }
+
+  .archive__list :global([data-post-id] mark) {
+    background: color-mix(in oklab, var(--cinnabar) 16%, transparent);
+    color: inherit;
+    border-radius: 2px;
+  }
+
   .archive__foot {
     display: flex;
     justify-content: flex-end;
@@ -77,6 +384,20 @@ const volume = lead ? zhIssue(lead.data.issue) : '一';
   @media (max-width: 760px) {
     .archive__title {
       font-size: clamp(2.8rem, 16vw, 4rem);
+    }
+
+    .archive__list :global(.entry__snippet) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .archive__filters {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .archive__filters label:has(input) {
+      grid-column: 1 / -1;
     }
   }
 </style>

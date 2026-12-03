@@ -8,7 +8,6 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
   scroll-padding-top: 6.5rem;
 }
 
@@ -139,7 +138,7 @@ svg {
   inset: -0.45em -0.65em;
   z-index: -1;
   border-radius: 40%;
-  background: radial-gradient(60% 90% at var(--mx, 50%) var(--my, 50%), var(--wash), transparent 72%);
+  background: radial-gradient(60% 90% at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--wash), transparent 72%);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease);
@@ -177,10 +176,6 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {

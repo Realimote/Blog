@@ -1,31 +1,27 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import Site from '@/layouts/Site.astro';
+import { getPublishedPosts } from '@/lib/posts';
 import { season, zhDate, zhIssue, zhNumber, zhYear } from '@/lib/zh';
 import '@/styles/prose.css';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
   }));
 }
 
 interface Props {
   post: CollectionEntry<'posts'>;
+  newer?: CollectionEntry<'posts'>;
+  older?: CollectionEntry<'posts'>;
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const toc = headings.filter((heading) => heading.depth === 2);
-
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-const position = posts.findIndex((entry) => entry.id === post.id);
-const newer = position > 0 ? posts[position - 1] : null;
-const older = position >= 0 && position < posts.length - 1 ? posts[position + 1] : null;
 
 const iso = post.data.pubDate.toISOString();
 const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data.pubDate)}`;
@@ -68,11 +64,20 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
       )}
     </header>
 
-    <div class="article__body" data-article-body>
-      <span class="article__rail" aria-hidden="true"><i data-reading-tick></i></span>
+    <div class="article__body">
+      <span class="article__rail" aria-hidden="true"><i></i></span>
       <div class="prose">
         <Content />
       </div>
+      <template id="code-frame">
+        <div class="code">
+          <div class="code__bar">
+            <span class="code__lang"></span>
+            <button type="button" class="code__copy">复制</button>
+          </div>
+        </div>
+      </template>
+      <span id="copy-status" class="sr-only" role="status"></span>
     </div>
 
     <footer class="article__foot">
@@ -84,7 +89,9 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
       {post.data.tags.length > 0 && (
         <p class="article__tags">
           <span class="article__tags-label">标签</span>
-          {post.data.tags.map((tag) => <span>{tag}</span>)}
+          {post.data.tags.map((tag) => (
+            <a class="ink-link" href={`/blog/?${new URLSearchParams({ tag })}`} data-ink>{tag}</a>
+          ))}
         </p>
       )}
 
@@ -131,87 +138,59 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
     document.body.appendChild(textarea);
     textarea.select();
 
-    let copied = false;
     try {
-      copied = document.execCommand('copy');
+      return document.execCommand('copy');
     } catch {
-      copied = false;
+      return false;
+    } finally {
+      textarea.remove();
+      if (active instanceof HTMLElement) active.focus({ preventScroll: true });
     }
-
-    textarea.remove();
-    if (active instanceof HTMLElement) active.focus({ preventScroll: true });
-    return copied;
   };
 
-  document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
-    if (pre.closest('.code')) return;
+  const prose = document.querySelector('.article .prose');
+  const template = document.querySelector<HTMLTemplateElement>('#code-frame');
+  const status = document.getElementById('copy-status');
 
-    const frame = document.createElement('div');
-    frame.className = 'code';
-    pre.parentNode?.insertBefore(frame, pre);
-    frame.appendChild(pre);
-
-    const bar = document.createElement('div');
-    bar.className = 'code__bar';
-
-    const language = document.createElement('span');
-    language.className = 'code__lang';
-    language.textContent = (pre.dataset.language || 'text').toLowerCase();
-
-    const actions = document.createElement('div');
-    actions.className = 'code__actions';
-
-    const status = document.createElement('span');
-    status.className = 'sr-only';
-    status.setAttribute('aria-live', 'polite');
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'code__copy';
-    button.textContent = '复制';
-
-    let timer = 0;
-    button.addEventListener('click', async () => {
-      const source = pre.querySelector('code')?.innerText ?? pre.innerText;
-      const copied = await copyText(source);
-      button.textContent = copied ? '已复制' : '复制失败';
-      status.textContent = copied ? '代码已复制' : '没有访问剪贴板的权限';
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        button.textContent = '复制';
-        status.textContent = '';
-      }, 1600);
+  if (prose && template && status) {
+    prose.querySelectorAll('pre').forEach((pre) => {
+      if (pre.closest('.code')) return;
+      const frame = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      frame.querySelector('.code__lang')!.textContent = (pre.dataset.language || 'text').toLowerCase();
+      pre.before(frame);
+      frame.append(pre);
     });
 
-    actions.append(status, button);
-    bar.append(language, actions);
-    frame.prepend(bar);
-  });
-
-  const tick = document.querySelector<HTMLElement>('[data-reading-tick]');
-  const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
-
-  if (tick && articleBody) {
-    let frame = 0;
-
-    const update = () => {
-      const rect = articleBody.getBoundingClientRect();
-      const progress = Math.min(
-        1,
-        Math.max(0, (window.innerHeight * 0.45 - rect.top) / Math.max(1, rect.height)),
-      );
-      tick.style.top = `${progress * 100}%`;
-      frame = 0;
+    let copying = false;
+    let feedbackButton: HTMLButtonElement | undefined;
+    let timer = 0;
+    const clearFeedback = () => {
+      if (feedbackButton) feedbackButton.textContent = '复制';
+      feedbackButton = undefined;
+      status.textContent = '';
     };
 
-    const schedule = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
+    prose.addEventListener('click', async (event) => {
+      if (copying || !(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>('.code__copy');
+      const pre = button?.closest('.code')?.querySelector('pre');
+      if (!button || !pre) return;
 
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+      window.clearTimeout(timer);
+      clearFeedback();
+      copying = true;
+      button.setAttribute('aria-disabled', 'true');
+      const content = pre.querySelector('code') ?? pre;
+      const source = pre.classList.contains('astro-code') ? content.textContent ?? '' : content.innerText;
+      const copied = await copyText(source);
+      copying = false;
+      button.removeAttribute('aria-disabled');
+
+      feedbackButton = button;
+      button.textContent = copied ? '已复制' : '复制失败';
+      status.textContent = copied ? '代码已复制' : '复制失败';
+      timer = window.setTimeout(clearFeedback, 1600);
+    });
   }
 </script>
 
@@ -410,9 +389,9 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
     }
 
     .article__rail i {
-      position: absolute;
-      top: 0;
-      left: 0;
+      position: sticky;
+      display: block;
+      top: 45vh;
       width: 7px;
       height: 7px;
       background: var(--cinnabar);
