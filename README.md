@@ -6,6 +6,8 @@
 
 导航和设置浮层在 Chromium 中使用透光玻璃与 SVG 边缘折射，在 Firefox 和 Safari 中使用整块均匀磨砂。[液态玻璃实现](docs/tech-route.md#液态玻璃)
 
+点击或轻触页面留白可触发鲸鱼彩蛋。首次是点阵，之后与代码文字交替。开启系统的「减少动态效果」时禁用。[彩蛋实现与调试](docs/tech-route.md#鲸鱼彩蛋)
+
 ## 本地开发
 
 需要 Node.js 22.23.4 或更高版本。`.nvmrc` 记录了项目使用的版本。
@@ -44,6 +46,7 @@ src/
 ├── layouts/         公共页面布局
 ├── lib/             文章字段、查询与日期格式
 ├── pages/           页面、搜索索引与站点地图
+├── scripts/         鲸鱼彩蛋适配与上游资源
 └── styles/          配色、字体、玻璃与正文样式
 scripts/
 ├── fonts/           字体子集生成
@@ -64,4 +67,4 @@ node scripts/screenshot.mjs http://localhost:4321/blog/ .preview/blog.png 1440 9
 
 ## 许可
 
-项目代码许可待定。自托管字体和液态玻璃移植代码各自沿用上游许可。站点由 Astro 构建。[字体声明](public/fonts/NOTICE.md) · [液态玻璃 MIT 许可证](public/licenses/shuding-liquid-glass.txt) · [Astro](https://astro.build/)
+项目代码许可待定。自托管字体、液态玻璃移植代码和 DeepSeek Harness 鲸鱼彩蛋各自沿用上游许可。站点由 Astro 构建。[字体声明](public/fonts/NOTICE.md) · [液态玻璃 MIT 许可证](public/licenses/shuding-liquid-glass.txt) · [鲸鱼彩蛋 MIT 许可证](public/licenses/deepseek-home-whale.txt) · [Astro](https://astro.build/)

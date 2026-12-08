@@ -3,6 +3,7 @@ import '@/styles/fonts.css';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/glass.css';
+import HomeWhale from '@/components/HomeWhale.astro';
 import Nav from '@/components/Nav.astro';
 import { site } from '@/data/site';
 import { zhYear } from '@/lib/zh';
@@ -256,5 +257,7 @@ const year = zhYear(new Date().getFullYear());
         }
       }
     </style>
+
+    <HomeWhale />
   </body>
 </html>

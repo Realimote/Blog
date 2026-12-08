@@ -20,6 +20,12 @@
 - `glass-refraction.ts` 从 Shu Ding 的实现移植了圆角距离场和位移贴图生成逻辑。组件尺寸变化时，Canvas 生成位移图，SVG `feDisplacementMap` 通过 `backdrop-filter` 折射控件后的内容。[本站实现](../src/lib/glass-refraction.ts) · [上游仓库](https://github.com/shuding/liquid-glass) · [MIT 许可证](../public/licenses/shuding-liquid-glass.txt)
 - Chromium 启用 SVG 折射。Firefox 和 Safari 使用整块均匀磨砂，导航为 12px，设置浮层为 24px。减少透明度、高对比度和强制颜色模式使用实色底。减少动态效果时关闭随指针移动的高光和浮层进场动画。
 
+## 鲸鱼彩蛋
+
+- 共享布局在页面内容下方挂载透明画布。留白处的点击或轻触触发播放，连点、控件操作、滑动和取消文字选区均会被忽略。可给特定区域加上 `data-whale-ignore`。切出标签页时清空画布，开启减少动态效果时禁用。[画布组件](../src/components/HomeWhale.astro) · [交互适配](../src/scripts/home-whale.ts)
+- `src/scripts/vendor/deepseek-whale/` 收录 DeepSeek Harness 候选版 `0.2.2-rc.5` 的 Canvas 绘制器、填充代码和原版 WebP 帧图。帧图包含 137 帧，每帧为 192 × 108 格。首次有效点击时下载一次，单次播放约 5.7 秒，点阵与代码文字逐次交替。博客提供主题色、常规字重的等宽字体和窄屏尺寸上限，构建不需要安装上游包。[上游仓库](https://github.com/deepseek-ai/deepseek-harness) · [MIT 许可证](../public/licenses/deepseek-home-whale.txt)
+- 调试时在页面地址加上 `?whale=pixels` 或 `?whale=code`，再点击留白。可在浏览器的网络面板确认首次点击才请求帧图，并检查触屏、换色和减少动态效果。
+
 ## 样式与维护
 
 - 设计令牌在 `src/styles/tokens.css`。三个主题使用同一套配色角色，页面沿用纸面、玻璃导航和册页结构。[工程与设计约束](../AGENTS.md)
