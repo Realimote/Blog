@@ -4,6 +4,8 @@
 
 知遥的个人博客与样式演示。Astro 将 Markdown 生成静态页面。宣纸、青瓷、玄墨三套配色共用册页排版，浮动导航使用玻璃材质。[工程与设计约束](AGENTS.md)
 
+导航和设置浮层在 Chromium 中使用透光玻璃与 SVG 边缘折射，在 Firefox 和 Safari 中使用整块均匀磨砂。[液态玻璃实现](docs/tech-route.md#液态玻璃)
+
 ## 本地开发
 
 需要 Node.js 22.23.4 或更高版本。`.nvmrc` 记录了项目使用的版本。
@@ -62,4 +64,4 @@ node scripts/screenshot.mjs http://localhost:4321/blog/ .preview/blog.png 1440 9
 
 ## 许可
 
-项目代码许可待定。自托管字体的来源与许可见 [字体声明](public/fonts/NOTICE.md)。站点由 [Astro](https://astro.build/) 构建。
+项目代码许可待定。自托管字体和液态玻璃移植代码各自沿用上游许可。站点由 Astro 构建。[字体声明](public/fonts/NOTICE.md) · [液态玻璃 MIT 许可证](public/licenses/shuding-liquid-glass.txt) · [Astro](https://astro.build/)

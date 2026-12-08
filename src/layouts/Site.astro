@@ -183,13 +183,21 @@ const year = zhYear(new Date().getFullYear());
         if (!frame) frame = requestAnimationFrame(paint);
       };
 
+      const leave = (event: PointerEvent) => {
+        if (!surface || (event.relatedTarget instanceof Node && surface.contains(event.relatedTarget))) return;
+        surface.removeAttribute('data-glass-lit');
+        surface = null;
+      };
+
       const syncEffects = () => {
         if (effects.matches) {
           document.addEventListener('pointerover', track, { passive: true });
           document.addEventListener('pointermove', track, { passive: true });
+          document.addEventListener('pointerout', leave, { passive: true });
         } else {
           document.removeEventListener('pointerover', track);
           document.removeEventListener('pointermove', track);
+          document.removeEventListener('pointerout', leave);
           cancelAnimationFrame(frame);
           frame = 0;
           surface?.removeAttribute('data-glass-lit');

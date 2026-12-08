@@ -14,6 +14,12 @@
 
 构建产物直接部署到静态托管服务。发布页、构建工具和部署凭据均在作者的本机环境使用。[部署指南](deploy.md)
 
+## 液态玻璃
+
+- 导航及配色、位置浮层在 `Nav.astro` 共用玻璃样式。整块玻璃透光，位移向边缘渐强。按钮悬停时只改变文字颜色，选中或展开时以文字颜色和下划线标示状态，键盘焦点保留轮廓。指针高光沿玻璃外缘移动。[导航组件](../src/components/Nav.astro)
+- `glass-refraction.ts` 从 Shu Ding 的实现移植了圆角距离场和位移贴图生成逻辑。组件尺寸变化时，Canvas 生成位移图，SVG `feDisplacementMap` 通过 `backdrop-filter` 折射控件后的内容。[本站实现](../src/lib/glass-refraction.ts) · [上游仓库](https://github.com/shuding/liquid-glass) · [MIT 许可证](../public/licenses/shuding-liquid-glass.txt)
+- Chromium 启用 SVG 折射。Firefox 和 Safari 使用整块均匀磨砂，导航为 12px，设置浮层为 24px。减少透明度、高对比度和强制颜色模式使用实色底。减少动态效果时关闭随指针移动的高光和浮层进场动画。
+
 ## 样式与维护
 
 - 设计令牌在 `src/styles/tokens.css`。三个主题使用同一套配色角色，页面沿用纸面、玻璃导航和册页结构。[工程与设计约束](../AGENTS.md)

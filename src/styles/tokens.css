@@ -35,11 +35,9 @@
 
   --glass-outline: color-mix(in oklab, var(--glass-shadow) 60%, transparent);
   --glass-fill: color-mix(in srgb, var(--paper) 74%, transparent);
-  --glass-rebound: color-mix(in oklab, var(--glass-hi) 48%, transparent);
-  --glass-pointer: color-mix(in oklab, var(--glass-hi) 32%, transparent);
-  --glass-hover: color-mix(in oklab, var(--ink) 7%, transparent);
-  --glass-selection: color-mix(in oklab, var(--ink) 12%, transparent);
-  --glass-press: color-mix(in oklab, var(--ink) 17%, transparent);
+  --glass-panel-fill: color-mix(in srgb, var(--paper) 82%, transparent);
+  --glass-rim-shade: color-mix(in srgb, var(--glass-shadow) 52%, transparent);
+  --glass-rebound: color-mix(in srgb, var(--glass-hi) 42%, transparent);
 }
 
 /* 宣纸：暖白纸底，朱砂做记号，青做动作。 */
