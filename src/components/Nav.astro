@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 const path = Astro.url.pathname;
 const current = (href: string) => {
   if (path === href || path === href.slice(0, -1)) return 'page';
@@ -6,9 +8,10 @@ const current = (href: string) => {
 };
 
 const links = [
-  { href: '/blog/', label: '目次' },
-  { href: '/rice/', label: '案头' },
-  { href: '/about/', label: '自述' },
+  { href: '/', label: '首页' },
+  { href: '/blog/', label: '文章' },
+  { href: '/rice/', label: '桌面' },
+  { href: '/about/', label: '关于' },
 ];
 
 const themes = [
@@ -27,7 +30,9 @@ const positions = [
 
 <nav class="nav-wrap" aria-label="主导航" data-nav>
   <div class="nav__bar glass glass--live">
-    <a class="nav__brand nav__button" href="/" aria-current={current('/')}>知遥</a>
+    <a class="nav__brand nav__button" href="/" aria-label="知遥首页">
+      <span class="seal" aria-hidden="true">遥</span><span class="nav__name">知遥</span>
+    </a>
 
     <div class="nav__wing nav__wing--links" id="nav-links" data-nav-wing>
       <ul class="nav__links">
@@ -41,11 +46,14 @@ const positions = [
 
     <div class="nav__wing nav__wing--settings" id="nav-settings" data-nav-wing hidden>
       <div class="nav__settings">
-        <button class="nav__button" type="button" aria-expanded="false" aria-controls="nav-themes">
-          配色
+        <a class="nav__button" href="/blog/#search" title="搜索文章" aria-label="搜索文章">
+          <Icon name="search" size={21} />
+        </a>
+        <button class="nav__button" type="button" aria-expanded="false" aria-controls="nav-themes" title="配色" aria-label="配色">
+          <Icon name="sun" size={21} />
         </button>
-        <button class="nav__button" type="button" aria-expanded="false" aria-controls="nav-positions">
-          位置
+        <button class="nav__button" type="button" aria-expanded="false" aria-controls="nav-positions" title="导航位置" aria-label="导航位置">
+          <Icon name="layout" size={19} />
         </button>
       </div>
     </div>
@@ -221,6 +229,15 @@ const positions = [
     syncExpanded();
   });
 
+  const searchLink = nav.querySelector<HTMLAnchorElement>('a[href="/blog/#search"]')!;
+  searchLink.addEventListener('click', (event) => {
+    const input = document.querySelector<HTMLInputElement>('#search');
+    if (!input || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    input.scrollIntoView();
+    input.focus();
+  });
+
   const articleHead = document.querySelector('.article__head');
   if (articleHead) {
     const observer = new IntersectionObserver(([entry]) => {
@@ -257,39 +274,64 @@ const positions = [
 
 <style>
   .nav-wrap {
-    --nav-inset: 0.75rem;
-    --nav-anchor: 4.5rem;
+    --nav-inset: 1.25rem;
     --nav-target: 2.75rem;
-    --nav-length: min(11rem, calc((100vw - var(--nav-anchor) - 2rem) / 2));
-    --nav-track: var(--nav-length);
-    --nav-duration: 200ms;
-    --nav-ease: cubic-bezier(0.45, 0, 0.25, 1);
+    --nav-ease: var(--ease);
+    --nav-fold-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --nav-compact: 8.5rem;
     position: sticky;
-    inset-block-start: 0;
+    top: 0;
     z-index: 50;
-    width: max-content;
+    width: min(calc(100% - 2 * var(--gutter)), var(--shell));
     margin-inline: auto;
     padding-block-start: max(var(--nav-inset), env(safe-area-inset-top));
-  }
-
-  .nav-wrap[data-nav-folded] {
-    --nav-track: 0px;
-    --nav-duration: var(--dur);
-    --nav-ease: var(--ease);
   }
 
   .nav__bar {
     --glass-radius: 999px;
     display: grid;
-    grid-template: 'anchor links' var(--nav-target) / auto var(--nav-length);
-    padding: 0.25rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding: 0.48rem 1.25rem;
+    overflow: clip;
   }
 
-  .nav-wrap[data-nav-ready] .nav__bar {
-    grid-template: 'links anchor settings' var(--nav-target) / var(--nav-track) var(--nav-anchor) var(--nav-track);
-    transition:
-      grid-template-columns var(--nav-duration) var(--nav-ease),
-      grid-template-rows var(--nav-duration) var(--nav-ease);
+  .nav-wrap[data-nav-folded] {
+    width: var(--nav-compact);
+  }
+
+  .nav-wrap[data-nav-folded] .nav__bar {
+    padding-inline: var(--nav-compact-padding, 0.75rem);
+  }
+
+  .nav__wing {
+    min-width: 0;
+    overflow: clip;
+  }
+
+  .nav-wrap[data-nav-folded] .nav__wing {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-wrap[data-nav-ready] {
+      transition: width var(--dur) var(--nav-fold-ease);
+    }
+
+    .nav__bar {
+      transition: padding-inline var(--dur) var(--nav-fold-ease);
+    }
+
+    /* 收起时先淡出文字，展开时等玻璃留出空间再显示。 */
+    .nav__wing {
+      transition: opacity 120ms ease-in 60ms, grid-template-rows var(--dur) var(--nav-fold-ease);
+    }
+
+    .nav-wrap[data-nav-folded] .nav__wing {
+      transition-delay: 0s;
+      transition-timing-function: ease-out, var(--nav-fold-ease);
+    }
   }
 
   .glass {
@@ -359,46 +401,21 @@ const positions = [
     }
   }
 
-  .nav__wing {
-    position: relative;
-    min-inline-size: 0;
-    min-block-size: 0;
-    overflow: clip;
-    transition: opacity var(--nav-duration) var(--nav-ease);
-  }
-
-  .nav-wrap[data-nav-folded] .nav__wing {
-    opacity: 0;
-  }
-
-  .nav__wing--links {
-    grid-area: links;
-  }
-
-  .nav__wing--settings {
-    grid-area: settings;
-  }
-
-  .nav__links,
-  .nav__settings {
-    position: absolute;
-    inset-block-start: 0;
-    display: grid;
-    inline-size: var(--nav-length);
-    block-size: 100%;
-    padding-inline: 0.125rem;
+  .nav__links, .nav__settings {
+    display: flex;
+    align-items: center;
   }
 
   .nav__links {
-    inset-inline-end: 0;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-inline-end: 1px solid var(--rule);
+    gap: clamp(1rem, 3vw, 2.6rem);
   }
 
-  .nav__settings {
-    inset-inline-start: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-inline-start: 1px solid var(--rule);
+  .nav__wing--settings {
+    justify-self: end;
+  }
+
+  .nav__settings .nav__button {
+    width: 2.65rem;
   }
 
   .nav__button {
@@ -440,14 +457,28 @@ const positions = [
   }
 
   .nav__link {
-    width: 100%;
+    padding-inline: 0.35rem;
+    font-size: 1.1rem;
+  }
+
+  .nav__link[aria-current] {
+    text-underline-offset: 0.5em;
+    text-decoration-thickness: 2px;
   }
 
   .nav__brand {
-    grid-area: anchor;
-    padding-inline: 0.5rem;
-    font-size: 1.375rem;
-    letter-spacing: 0.08em;
+    z-index: 1;
+    justify-self: start;
+    gap: 0.65rem;
+    padding-inline: 0.4rem;
+    font-size: 1.58rem;
+    letter-spacing: 0.06em;
+  }
+
+  .seal {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.45rem;
   }
 
   .nav-panel {
@@ -544,13 +575,44 @@ const positions = [
     inset-block: auto calc(100% + 0.4rem);
   }
 
-  @media (max-width: 540px) {
-    .nav__button {
-      font-size: var(--text-xs);
+  @media (max-width: 700px) {
+    .nav-wrap {
+      --nav-inset: 0.75rem;
+      --nav-compact: 3.75rem;
+      width: calc(100% - 1.25rem);
+    }
+
+    .nav__bar {
+      padding: 0.25rem 0.55rem;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .nav__name {
+      display: none;
+    }
+
+    .nav__links {
+      justify-content: space-evenly;
+      gap: 0;
+    }
+
+    .nav__link {
+      font-size: clamp(14px, 4vw, 16px);
+      padding-inline: 0.22rem;
+    }
+
+    .nav__settings .nav__button {
+      width: clamp(30px, 8.7vw, 40px);
     }
 
     .nav__brand {
-      font-size: 1.25rem;
+      padding-inline: 0.2rem;
+    }
+
+    .seal {
+      width: 1.72rem;
+      height: 1.72rem;
+      font-size: 1.2rem;
     }
   }
 
@@ -560,16 +622,16 @@ const positions = [
     }
 
     :global(html:is([data-nav-position='left'], [data-nav-position='right'])) {
-      --gutter: max(9rem, 5vw);
+      --gutter: max(6.5rem, 5vw);
       scroll-padding-block-start: 1.5rem;
     }
 
     :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-wrap {
-      --nav-length: calc(3 * var(--nav-target));
       position: fixed;
       inset-block-start: 50%;
       margin: 0;
       padding: 0;
+      width: max-content;
       transform: translateY(-50%);
     }
 
@@ -581,31 +643,33 @@ const positions = [
       inset-inline-end: max(var(--nav-inset), env(safe-area-inset-right));
     }
 
-    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-wrap[data-nav-ready] .nav__bar {
-      --glass-radius: 1.65rem;
-      grid-template: 'links' var(--nav-track) 'anchor' var(--nav-target) 'settings' var(--nav-track) / var(--nav-anchor);
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__name {
+      display: none;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) :is(.nav__bar, .nav__links, .nav__settings) {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__bar {
+      --nav-compact-padding: 0.45rem;
+      padding: var(--nav-compact-padding);
+      --glass-radius: 2rem;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__wing {
+      display: grid;
+      grid-template-rows: 1fr;
+    }
+
+    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-wrap[data-nav-folded] .nav__wing {
+      grid-template-rows: 0fr;
     }
 
     :global(html:is([data-nav-position='left'], [data-nav-position='right'])) :is(.nav__links, .nav__settings) {
-      inset-block: auto;
-      inset-inline: 0;
-      grid-template-columns: 1fr;
-      grid-auto-rows: var(--nav-target);
-      inline-size: 100%;
-      block-size: var(--nav-length);
-      padding: 0;
-      border-inline: 0;
-    }
-
-    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__links {
-      inset-block-end: 0;
-      border-block-end: 1px solid var(--rule);
-    }
-
-    :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav__settings {
-      inset-block-start: 0;
-      align-content: center;
-      border-block-start: 1px solid var(--rule);
+      min-height: 0;
     }
 
     :global(html:is([data-nav-position='left'], [data-nav-position='right'])) .nav-panel {

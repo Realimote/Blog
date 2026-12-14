@@ -1,0 +1,90 @@
+---
+// 桌面速写。线条与留白直接使用页面当前的墨色和纸色。
+const keys = Array.from({ length: 4 }, (_, row) => Array.from({ length: 13 }, (_, col) =>
+  `M${201 + col * 8 - row * 3} ${143 + row * 5}h6l-2 3h-6z`).join(' '));
+---
+<svg viewBox="0 0 420 182" fill="none" stroke="currentColor" stroke-width="1.65"
+  stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M0 4 4 0" stroke-width="0.85"/>
+    </pattern>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="4" height="4">
+      <circle cx="2" cy="2" r=".65" fill="currentColor" stroke="none" />
+    </pattern>
+    <path id="leaf" d="M0 0Q-23-10-15-35Q6-26 0 0M-1-3l-10-23" />
+  </defs>
+  <!-- 桌沿、排线和投影 -->
+  <path d="M6 146h23m4 0h340m7 0h28M46 152h69m45 0h21m-62 4h21m213-5h31M82 159h22m52 6h34m135-1h17m-84 7h29m7 0h9" stroke-width="1.1" />
+  <path fill="url(#hatch)" stroke="none" d="m38 145 46-10 275 2 16 9-144 6-167-3zm126 21 33-21h156l-31 19z"/>
+  <path d="M190 126q-36-4-29 12t29 9q-25 10-17 13t24-7M249 130c78 1 109-3 97 15"/>
+  <!-- 陶盆与枝叶 -->
+  <g transform="translate(90 96)">
+    <path d="M0 0Q1-25 13-53M-1-1q-5-34-27-40M-3 0q-12-17-34-17M2-3q5-20 29-27M0 0q-2-45-14-62"/>
+    <g class="paper">
+      <use href="#leaf" transform="translate(-7 -41) rotate(-8) scale(.96)"/>
+      <use href="#leaf" transform="translate(8 -39) rotate(57) scale(1.1)"/>
+      <use href="#leaf" transform="translate(-17 -34) rotate(-46) scale(.94)"/>
+      <use href="#leaf" transform="translate(15 -21) rotate(90)"/>
+      <use href="#leaf" transform="translate(-23 -15) rotate(-76) scale(.89)"/>
+      <use href="#leaf" transform="translate(-4 -12) rotate(-21) scale(.83)"/>
+      <use href="#leaf" transform="translate(4 -7) rotate(45) scale(.76)"/>
+    </g>
+    <path class="paper" d="M-21-4h42l-5 30q-16 5-32 0z"/>
+    <path fill="url(#hatch)" d="M-20-3h11l4 31-11-2z" stroke="none"/>
+    <path class="paper" d="M-23-6h46v7h-46z"/>
+    <path d="M-18 4h35M-16-3h9" stroke-width="1"/>
+  </g>
+  <!-- 主机 -->
+  <path class="paper" d="m164 118 117-2-1 23-89 4-26-8z"/>
+  <path fill="currentColor" d="m163 118 118 2v13l-90 3-27-6z"/>
+  <g transform="matrix(1 -.033 -.05 1 0 0)">
+    <path class="paper" d="M198 18l-39 13q-4 1-4 7l2 85q0 4 5 6l35 9 92-3q5 0 5-6V26q0-7-7-7z"/>
+    <path fill="url(#hatch)" d="m159 32 32-8-1 106-29-6z" stroke="none"/>
+    <path d="m157 36 31-8m-28 92 27 6m-25-78 1 52m4-54 1 55m4-56 1 56m4-57 1 58m4-59 1 60"/>
+    <rect class="paper" x="190" y="18" width="107" height="120" rx="7" />
+    <rect x="193" y="21" width="101" height="114" rx="5" stroke-width=".7" />
+    <rect x="201" y="29" width="85" height="73" rx="8" />
+    <path fill="url(#hatch)" d="M204 98q5-5 11-5h56l10 7h-73z" stroke="none"/>
+    <path fill="currentColor" d="M212 36Q240 32 275 36Q281 37 281 44Q283 65 280 88Q279 95 271 95H216Q207 95 207 88Q204 68 206 44Q206 37 212 36Z"/>
+    <g stroke="none" class="paper">
+      <path d="M222 65h4v-4h4v-3h17v4h4v4h7v-5h-3v-6h6v4h4v-4h6v6h-3v4h-5v5h-5v5h-5v4h-7v3h-15v-3h-5v-5h-4z"/>
+      <path d="M235 54v-6h3v6zm-6-5h4v3h-4zm-3-3h3v3h-3zm14 3h4v3h-4zm4-3h3v3h-3z"/>
+      <path fill="currentColor" d="M229 65h3v3h-3zM222 72h11v2h-11z"/>
+    </g>
+    <rect x="204" y="113" width="10" height="10" rx="1.6" class="red" stroke="none"/>
+    <path d="M244 117h38" stroke-width="3.8"/>
+    <path d="M271 123h10m-75 6h27" stroke-width="1"/>
+  </g>
+  <!-- 书脊与纸页 -->
+  <g class="paper">
+    <path d="M56 132h98q-4 6 0 13H56q-8-6 0-13z"/>
+    <path d="M52 138h99m-95 4h32m29-7h29" stroke-width=".8"/>
+    <path d="M42 117h99q9 7 0 15H42q5-8 0-15z" class="red"/>
+    <path d="M51 118v13m4-13v13m63-7H81m48-6v13" stroke="var(--paper)"/>
+    <path d="M68 106h82q-3 5 0 11H68q-6-6 0-11z"/>
+    <path d="M101 110h45m-73 3h42" stroke-width=".8"/>
+  </g>
+  <!-- 键盘、鼠标 -->
+  <path class="paper" d="m184 161 15-21h117l-9 21v5H184z"/>
+  <path fill="url(#hatch)" d="m307 166 9-21v-5l-9 21h-123v5z"/>
+  <path d={keys.join('')} fill="currentColor" stroke-width=".7"/>
+  <path class="paper" d="M318 158q4-18 23-14 9 3 8 15-12 6-31-1z"/>
+  <path d="M320 154q15 4 28 1m-14-2 4-9" stroke-width="1"/>
+  <!-- 杯子与热气 -->
+  <g transform="translate(318 93)">
+    <path class="paper" d="M44 8Q68 3 65 20T41 37l1-6q17-2 17-13 0-8-15-4z"/>
+    <path class="paper" d="M0 3q23-8 47 0l-4 39q-2 9-19 9T5 43Z"/>
+    <path d="M0 4q20 6 47 0m-39 0q14-3 31 0" />
+    <path fill="url(#dots)" d="M2 7l4 36q3 6 10 6L12 8z" stroke="none"/>
+    <path class="red" stroke="none" d="M24 26c-4-8-15 0 0 10 16-10 5-18 0-10"/>
+    <path d="M15-9c7-10-12-12-3-25m13 25c12-14-15-17 1-35m7 33q6-6 2-13" stroke-width="1.35"/>
+  </g>
+  <path class="red" stroke="none" d="M127 19q1 10 9 11-8 1-9 11-1-10-9-11 8-1 9-11Zm191 5q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z"/>
+  <path d="M36 96v9m-4-5h8m340-38v12m-6-6h12M304 55v5m-2-3h4M55 31v6m-3-3h6" />
+</svg>
+<style>
+  svg { width: 100%; color: var(--ink-2); }
+  .paper { fill: var(--paper); }
+  .red { fill: var(--cinnabar); }
+</style>

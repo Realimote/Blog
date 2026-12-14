@@ -22,17 +22,47 @@
    | 输出目录 | `dist` |
    | `SITE_URL` | 实际使用的公开地址，如 `https://realimote.com` |
 
-4. 如需自定义域名，在 Pages 项目中添加域名并完成验证，然后将生产环境的 `SITE_URL` 更新为该地址并重新部署。默认地址定义在 `src/data/site.ts`，`SITE_URL` 会覆盖它，并用于 canonical 和站点地图。
+4. 如需自定义域名，在 Pages 项目中添加域名并完成验证，然后将生产环境的 `SITE_URL` 更新为该地址并重新部署。默认地址定义在 `src/data/site.ts`，`SITE_URL` 会覆盖它，并用于 canonical、站点地图和 RSS 原文链接。
 
 Cloudflare Pages 可从 `.nvmrc` 读取 Node 版本。如果构建日志显示了其他版本，核对 `NODE_VERSION` 是否覆盖了版本文件，必要时将它设为 `22.23.4`。[Cloudflare 构建环境](https://developers.cloudflare.com/pages/configuration/build-image/)
 
-## 日常发布
+## 手动推送到 GitHub
+
+页面、组件、头像和文档改动可从仓库根目录直接提交。以下示例假设当前分支为 `main`，且 `origin` 已指向目标 GitHub 仓库。
+
+先查看分支、远端和待提交的文件。若改动涉及文章或新增界面用字，先运行 `npm run fonts`，将更新的字体子集一并提交。
+
+```bash
+git status -sb
+git remote -v
+npm run check && npm run build && npm run check:search
+```
+
+检查通过后，按本次改动选择要暂存的路径。以下示例包含博客源码、头像、字体和文档。核对暂存列表，确认新文件已列出，并排除无关改动。
+
+```bash
+git add -- README.md docs src public/avatar.webp public/fonts
+git diff --cached --stat
+git diff --cached --check
+```
+
+确认后，按实际内容填写提交说明，再推送到 GitHub。
+
+```bash
+git commit -m "feat: 重构博客排版并为液态玻璃导航添加收放动画"
+git push origin main
+```
+
+如果推送因远端有新提交而被拒绝，先用 `git fetch origin` 和 `git log --oneline --left-right main...origin/main` 查看差异。合并远端改动并重新检查后再推送，避免强制覆盖远端提交。
+
+## 发布单篇文章
 
 可手动提交，也可以用 `npm run publish` 上传文章。发布工具默认向 `origin` 的 `main` 推送。生产分支不同或线上域名与默认值不同时，让本地发布工具使用相同设置。开启部署状态回读后，发布页会在 Pages 确认对应提交成功部署时显示「已上线」。[本地发布配置](writing.md#本地发布页)
 
 ## 验收与排查
 
-- 打开首页、目次、任一文章、案头、自述和一个无效地址。检查目次的关键字搜索、标签筛选、站点地图，以及字体请求。
+- 打开首页、文章列表、任一文章、桌面、关于和一个无效地址。检查头像、字体、关键词搜索、分类与标签组合筛选，以及 `/sitemap.xml` 和 `/rss.xml` 中的链接。
+- 滚过文章页头，再悬停或轻触标识。检查顶部和底部导航横向收放、两侧导航纵向收放，并确认开启「减少动态效果」后立即切换。
 - 部署失败时，先在 Pages 项目查看对应提交的构建日志。核对 Node 版本、`package-lock.json`、构建命令和 `dist` 输出目录。
 - 线上地址错误时，检查生产环境的 `SITE_URL` 和最近一次成功部署。字体回退时，重新生成子集并确认产物随文章提交。浏览器或边缘缓存也可能继续提供旧字体。
 - 需要恢复到上一个线上版本时，在 Pages 的部署列表中选择此前成功的生产部署并回滚。Git 仓库中的错误改动也应单独修正，以便下一次部署。

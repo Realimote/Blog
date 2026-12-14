@@ -1,237 +1,155 @@
 ---
 import Site from '@/layouts/Site.astro';
 import EntryList from '@/components/EntryList.astro';
+import Profile from '@/components/Profile.astro';
+import DeskSketch from '@/components/DeskSketch.astro';
+import Icon from '@/components/Icon.astro';
+import { desktop } from '@/data/desktop';
 import { getPublishedPosts } from '@/lib/posts';
-import { season, zhIssue, zhNumber, zhYear } from '@/lib/zh';
+import { zhNumber } from '@/lib/zh';
 
 const posts = await getPublishedPosts();
-
-const lead = posts[0];
-const year = lead ? lead.data.pubDate.getFullYear() : new Date().getFullYear();
-const volume = lead ? zhIssue(lead.data.issue) : '一';
-const seasonLabel = lead ? season(lead.data.pubDate) : '秋';
+const issue = posts[0]?.data.issue;
+const volume = issue && (/^\d+$/.test(issue) ? zhNumber(Number(issue)) : issue);
+const categories = Object.entries(Object.groupBy(posts, post => post.data.category));
+const tags = [...new Set(posts.flatMap(post => post.data.tags))];
 ---
 
 <Site>
-  <header class="masthead shell">
-    <div class="masthead__meta">
-      <span>第{volume}卷</span>
-      <span>{zhYear(year)}年 · {seasonLabel}</span>
+  <div class="shell">
+    <div class="intro">
+      <Profile volume={volume} />
+      <div class="sketch"><DeskSketch /></div>
     </div>
 
-    <div class="masthead__body">
-      <h1 class="masthead__title">知遥</h1>
-      <p class="masthead__en">REALIMOTE</p>
-      <p class="masthead__lede">
-        一个个人开发者的案头札记。<br />
-        记下用过的软件、<br class="lede-break" />
-        改过的桌面和配置。
-      </p>
+    <div class="columns">
+      <section id="mulu" aria-labelledby="mulu-title">
+        <div class="headline">
+          <h2 id="mulu-title">最近文章</h2>
+          <a href="/blog/">全部文章 <Icon name="arrow" size={17} /></a>
+        </div>
+        <EntryList posts={posts.slice(0, 5)} />
+      </section>
 
-      <a class="seal masthead__seal" href="/about/" aria-label="关于知遥">遥</a>
+      <aside aria-label="浏览更多">
+        <section>
+          <h2><Icon name="folder" size={21} />文章分类</h2>
+          {categories.map(([name, items]) => (
+            <a class="category" href={`/blog/?${new URLSearchParams({ category: name })}`}>
+              <Icon name={name === '开发' ? 'code' : 'terminal'} />
+              {name}<span>{items.length}</span>
+            </a>
+          ))}
+        </section>
+
+        {tags.length > 0 && <section>
+          <h2><Icon name="tag" size={20} />文章标签</h2>
+          <div class="tags">
+            {tags.slice(0, 12).map(tag => (
+              <a href={`/blog/?${new URLSearchParams({ tag })}`}>{tag}</a>
+            ))}
+          </div>
+        </section>}
+
+        <section>
+          <h2><a href="/rice/"><Icon name="desktop" size={21} />我的桌面<Icon name="arrow" size={17} /></a></h2>
+          <dl>
+            {desktop.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        </section>
+      </aside>
     </div>
-
-    <p class="masthead__tag" aria-hidden="true">一个人的案头</p>
-
-    <div class="masthead__foot">
-      <a class="masthead__scroll" href="#mulu">目次</a>
-    </div>
-  </header>
-
-  <section class="contents shell" id="mulu" aria-labelledby="mulu-title">
-    <div class="contents__head">
-      <h2 id="mulu-title">目次</h2>
-      <p>{zhYear(year)}年 · 共{zhNumber(posts.length)}篇</p>
-    </div>
-
-    <EntryList posts={posts} />
-
-    <div class="contents__foot">
-      <a class="ink-link" href="/blog/" data-ink>全部日志</a>
-    </div>
-  </section>
+  </div>
 </Site>
 
 <style>
-  .masthead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-      'meta meta'
-      'body tag'
-      'foot foot';
-    min-height: calc(100vh - 4.5rem);
-    min-height: calc(100svh - 4.5rem);
-    padding-block: clamp(1.5rem, 4vh, 3rem) clamp(1.25rem, 3.5vh, 2.25rem);
-  }
-
-  .masthead__meta {
-    grid-area: meta;
+  .intro {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.85rem;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.14em;
-  }
-
-  .masthead__body {
-    grid-area: body;
-    align-self: center;
-    padding-top: clamp(1.5rem, 5vh, 4rem);
-    padding-right: 2rem;
-  }
-
-  .masthead__title {
-    margin-right: -0.03em;
-    font-size: var(--text-display);
-    font-weight: 400;
-    line-height: 0.98;
-    letter-spacing: 0.03em;
-  }
-
-  .masthead__en {
-    margin-top: clamp(1.25rem, 3vh, 2rem);
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.42em;
-  }
-
-  .masthead__lede {
-    max-width: 24em;
-    margin-top: clamp(1.75rem, 4vh, 3rem);
-    color: var(--ink-2);
-    font-size: var(--text-md);
-    line-height: 2.05;
-  }
-
-  .lede-break {
-    display: none;
-  }
-
-  .masthead__tag {
-    grid-area: tag;
-    align-self: center;
-    justify-self: end;
-    margin-left: 2.5rem;
-    padding-left: 0.85rem;
-    border-left: 1px solid var(--rule);
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    line-height: 1;
-    letter-spacing: 0.38em;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-  }
-
-  .masthead__foot {
-    grid-area: foot;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 1rem;
-  }
-
-  .masthead__seal {
-    margin-top: clamp(1.75rem, 4vh, 2.75rem);
-  }
-
-  .masthead__scroll {
-    display: inline-flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.7rem;
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    line-height: 1.2;
-    letter-spacing: 0.22em;
-    transition: color var(--dur) var(--ease);
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block: clamp(2rem, 3.3vw, 3rem);
+    border-bottom: 1px solid var(--rule-2);
   }
-
-  .masthead__scroll::after {
+  .sketch { width: 36%; flex: none; }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26%;
+    gap: clamp(2.5rem, 6vw, 5.75rem);
+    padding-top: 2.25rem;
+  }
+  .headline, h2, a, dl div {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .headline, dl div { justify-content: space-between; }
+  .headline {
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .headline h2 {
+    gap: 0.8rem;
+    font-size: var(--text-xl);
+  }
+  .headline h2::before {
     content: '';
-    width: 1px;
-    height: 2.4rem;
-    background: var(--rule-2);
-    transition: background-color var(--dur) var(--ease);
-  }
-
-  .masthead__scroll:hover {
-    color: var(--ink);
-  }
-
-  .masthead__scroll:hover::after {
+    width: 4px;
+    height: 0.83em;
+    border-radius: 2px;
     background: var(--cinnabar);
   }
-
-  .contents {
-    padding-block: clamp(3rem, 9vw, 6rem) clamp(2rem, 5vw, 3rem);
-    border-top: 1px solid var(--rule);
-  }
-
-  .contents__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
-  }
-
-  .contents__head h2 {
-    font-size: var(--text-2xl);
-    letter-spacing: 0.14em;
-  }
-
-  .contents__head p {
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.14em;
-  }
-
-  .contents__foot {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 1.5rem;
+  .headline a {
+    gap: 0.4rem;
     font-size: var(--text-sm);
+    color: var(--action);
   }
-
-  @media (max-width: 760px) {
-    .masthead {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        'meta'
-        'body'
-        'foot';
-      min-height: calc(100vh - 4.5rem);
-      min-height: calc(100svh - 4.5rem);
-    }
-
-    .masthead__body {
-      padding-right: 0;
-    }
-
-    .masthead__title {
-      font-size: clamp(5.5rem, 31vw, 9.5rem);
-    }
-
-    .masthead__lede {
-      font-size: var(--text-base);
-    }
-
-    .lede-break {
-      display: inline;
-    }
-
-    .masthead__tag {
-      display: none;
-    }
-
-    .contents__head {
-      flex-wrap: wrap;
-    }
-
+  a { transition: color var(--dur) var(--ease); }
+  a:hover { text-decoration: underline; text-underline-offset: 0.3em; color: var(--action); }
+  aside section + section {
+    border-top: 1px solid var(--rule);
+    margin-top: 1.45rem;
+    padding-top: 1.55rem;
+  }
+  aside h2 {
+    font-size: 1.3rem;
+    line-height: 1.45;
+    margin-bottom: 0.85rem;
+  }
+  aside h2 a { width: 100%; }
+  aside h2 a :global(svg:last-child) { margin-left: auto; color: var(--action); }
+  .category {
+    color: var(--ink-2);
+    font-size: 1.05rem;
+    padding-block: 0.16rem;
+  }
+  .category span {
+    margin-left: auto;
+    color: var(--ink-3);
+    font: 0.875rem var(--font-mono);
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.55rem 0.5rem; }
+  .tags a {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    border-radius: 0.45rem;
+    border: 1px solid var(--rule);
+    background: color-mix(in oklab, var(--paper-2) 50%, transparent);
+    padding: 0.2rem 0.65rem;
+    overflow-wrap: anywhere;
+  }
+  .tags a:hover { border-color: var(--action); color: var(--action); }
+  dl { font-size: var(--text-sm); color: var(--ink-3); }
+  dd { font: 0.875rem var(--font-mono); color: var(--ink-2); margin: 0; }
+  @media (max-width: 920px) {
+    .sketch { width: 31%; }
+    .columns { grid-template-columns: minmax(0, 1fr) 29%; gap: 2rem; }
+  }
+  @media (max-width: 800px) {
+    .sketch { display: none; }
+    .columns { grid-template-columns: 1fr; gap: 1rem; padding-top: 1.6rem; }
+    .intro { padding-block: 1.75rem 1.45rem; }
+    aside { border-top: 1px solid var(--rule-2); padding-top: 1.5rem; }
   }
 </style>

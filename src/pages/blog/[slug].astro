@@ -2,7 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content';
 import Site from '@/layouts/Site.astro';
 import { getPublishedPosts } from '@/lib/posts';
-import { season, zhDate, zhIssue, zhNumber, zhYear } from '@/lib/zh';
+import Icon from '@/components/Icon.astro';
 import '@/styles/prose.css';
 
 export async function getStaticPaths() {
@@ -24,7 +24,7 @@ const { Content, headings } = await render(post);
 const toc = headings.filter((heading) => heading.depth === 2);
 
 const iso = post.data.pubDate.toISOString();
-const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data.pubDate)}`;
+const updated = post.data.updatedDate?.toISOString();
 ---
 
 <Site
@@ -35,32 +35,34 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
 >
   <article class="article">
     <header class="article__head">
-      <p class="article__meta">
-        <span>第{zhIssue(post.data.issue)}记</span>
-        <span aria-hidden="true">·</span>
-        <span>{post.data.category}</span>
-        <span aria-hidden="true">·</span>
-        <time datetime={iso}>{zhDate(post.data.pubDate)}</time>
-        <span class="article__read">{post.data.reading} 分钟</span>
-      </p>
-
+      <a href="/blog/" class="back">全部文章</a>
       <h1 class="article__title">{post.data.title}</h1>
+      <p class="article__meta">
+        <time datetime={iso}><Icon name="calendar" size={16} />{iso.slice(0, 10)}</time>
+        <a href={`/blog/?${new URLSearchParams({ category: post.data.category })}`}>
+          <Icon name="folder" size={17} />{post.data.category}
+        </a>
+        <span><Icon name="clock" size={16} />{post.data.reading} 分钟</span>
+        {updated && updated !== iso && <span>更新于 <time datetime={updated}>{updated.slice(0, 10)}</time></span>}
+      </p>
       <p class="article__deck">{post.data.description}</p>
 
       {toc.length >= 2 && (
-        <nav class="article__toc" aria-label="本篇目次">
-          <p class="article__toc-label">本篇目次</p>
-          <ol>
-            {toc.map((heading, index) => (
-              <li>
-                <a href={`#${heading.slug}`}>
-                  <span aria-hidden="true">{zhNumber(index + 1)}</span>
-                  {heading.text}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <details class="article__toc">
+          <summary><Icon name="list" />文章目录 <span>{toc.length} 节</span></summary>
+          <nav aria-label="文章目录">
+            <ol>
+              {toc.map((heading, index) => (
+                <li>
+                  <a href={`#${heading.slug}`}>
+                    <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
       )}
     </header>
 
@@ -81,11 +83,6 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
     </div>
 
     <footer class="article__foot">
-      <div class="article__end">
-        <span class="seal seal--sm" aria-hidden="true">遥</span>
-        <p>卷末 · {endDate}</p>
-      </div>
-
       {post.data.tags.length > 0 && (
         <p class="article__tags">
           <span class="article__tags-label">标签</span>
@@ -112,7 +109,7 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
         </nav>
       )}
 
-      <p class="article__back"><a class="ink-link" href="/blog/" data-ink>回目次</a></p>
+      <p class="article__back"><a class="ink-link" href="/blog/" data-ink>全部文章</a></p>
     </footer>
   </article>
 </Site>
@@ -197,7 +194,7 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
 <style>
   .article {
     --page: 38rem;
-    padding-block: clamp(2.5rem, 7vh, 5rem) 0;
+    padding-top: clamp(1.6rem, 4vw, 2.6rem);
   }
 
   .article__head,
@@ -207,49 +204,75 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
     margin-inline: auto;
   }
 
-  .article__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.55rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.12em;
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--action);
+    font-size: var(--text-sm);
   }
 
-  .article__read {
-    margin-left: auto;
+  .back::before, summary::after {
+    content: '';
+    width: 0.48rem;
+    height: 0.48rem;
+    border-left: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
   }
 
   .article__title {
-    margin-top: clamp(1.6rem, 4vh, 2.6rem);
-    font-size: clamp(2rem, 4.4vw, 2.75rem);
-    line-height: 1.34;
-    letter-spacing: 0.02em;
+    margin-top: 1rem;
+    font-size: var(--text-2xl);
+    line-height: 1.4;
+    text-wrap: balance;
   }
 
+  .article__meta, .article__meta > * {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .article__meta {
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    color: var(--ink-3);
+    font-size: 0.875rem;
+    margin-top: 1rem;
+  }
+
+  time { font: var(--text-xs) var(--font-mono); }
+  .article__meta a:hover, .back:hover { color: var(--action); text-decoration: underline; }
+
   .article__deck {
-    max-width: 32em;
-    margin-top: 1.2rem;
+    margin-block: 1.25rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--rule-2);
     color: var(--ink-2);
-    font-size: var(--text-base);
-    line-height: 1.95;
+    font-size: 1.05rem;
+    line-height: 1.85;
   }
 
   .article__toc {
-    margin-top: clamp(2.2rem, 5vh, 3.2rem);
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--rule);
+    padding-block: 0.65rem;
+    border-block: 1px solid var(--rule);
   }
 
-  .article__toc-label {
-    margin-bottom: 0.8rem;
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.14em;
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--action);
+    cursor: pointer;
+    font-size: 1rem;
   }
+
+  summary::-webkit-details-marker { display: none; }
+  summary span { color: var(--ink-3); font-size: var(--text-xs); }
+  summary::after { margin-inline: auto 0.4rem; transform: rotate(-45deg); }
+  details[open] summary::after { transform: rotate(135deg); }
+  .article__toc nav { padding-block: 0.5rem; }
 
   .article__toc ol {
     display: grid;
@@ -275,15 +298,16 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
     color: var(--ink-3);
     font-size: var(--text-xs);
     line-height: 2.2;
+    font-family: var(--font-mono);
   }
 
   .article__toc a:hover {
-    text-decoration-color: var(--cinnabar);
+    text-decoration-color: var(--action);
   }
 
   .article__body {
     position: relative;
-    margin-top: clamp(2.5rem, 6vh, 4rem);
+    margin-top: 1.7rem;
   }
 
   .article__rail {
@@ -296,32 +320,12 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
     border-top: 1px solid var(--rule);
   }
 
-  .article__end {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .article__end p {
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.12em;
-  }
-
-  .seal--sm {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: 1.35rem;
-    pointer-events: none;
-  }
-
   .article__tags {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.9rem;
-    margin-top: 1.6rem;
-    color: var(--ink-3);
+    color: var(--ink-2);
     font-size: var(--text-xs);
     letter-spacing: 0.08em;
   }
@@ -363,7 +367,7 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
   }
 
   .article__pager a:hover strong {
-    color: var(--cinnabar);
+    color: var(--action);
   }
 
   .article__pager-next {
@@ -406,10 +410,6 @@ const endDate = `${zhYear(post.data.pubDate.getFullYear())}年${season(post.data
 
     .article__toc ol {
       grid-template-columns: 1fr;
-    }
-
-    .article__read {
-      margin-left: 0;
     }
 
     .article__pager {

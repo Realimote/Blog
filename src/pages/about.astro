@@ -1,164 +1,52 @@
 ---
 import Site from '@/layouts/Site.astro';
+import Profile from '@/components/Profile.astro';
+import Icon from '@/components/Icon.astro';
 import { site } from '@/data/site';
 ---
 
-<Site
-  title="自述 · 知遥"
-  description="知遥（Realimote），个人开发者。写代码，也写札记。"
->
-  <article class="about">
-    <header class="about__head">
-      <p class="about__meta">
-        <span>自述</span>
-        <span aria-hidden="true">·</span>
-        <span>个人开发者</span>
-        <span class="about__year">二〇二六年</span>
+<Site title="关于知遥" description="知遥（Realimote），个人开发者。我的项目、日常工具与联系方式。">
+  <article class="about shell">
+    <Profile />
+    <p>我是知遥，网名 Realimote。这个博客用来记下我用过的工具、改过的配置，以及动手时碰到的问题。</p>
+
+    <section>
+      <h2><Icon name="code" size={22} />开发项目</h2>
+      <p>
+        读笔记时，我常常需要在课件、笔记和聊天窗口之间来回切换。为此，我做了
+        <a class="ink-link" href="/blog/kuling-dev-diary-01/" data-ink>库灵 KuLing</a>，
+        把笔记问答、改写预览和课件归档放进同一个 Obsidian 仓库。
       </p>
+    </section>
 
-      <h1 class="about__name">知遥</h1>
-      <p class="about__en">REALIMOTE</p>
-      <p class="about__lede">
-        写代码，也写札记。<br />
-        喜欢把工具磨成趁手的样子。
+    <section>
+      <h2><Icon name="desktop" size={22} />日常工具</h2>
+      <p>
+        我的桌面运行在 Arch Linux 上。Shorin-Niri 管窗口，Waybar 做面板，Kitty 做终端。
+        配置文件和相关笔记收在<a class="ink-link" href="/rice/" data-ink>我的桌面</a>。
       </p>
-    </header>
+    </section>
 
-    <div class="about__body">
-      <p class="about__intro">
-        我是知遥，网名 Realimote，一个个人开发者。这里记下我用过的工具、改过的配置，以及动手时碰到的问题。
-      </p>
-
-      <section class="about__section">
-        <h2>日常</h2>
-        <p>
-          桌面运行在 Arch Linux 上。Shorin-Niri 管窗口，Waybar 做面板，Kitty 做终端。
-          配置文件和相关笔记收在<a href="/rice/">案头</a>。
-        </p>
-      </section>
-
-      <section class="about__section">
-        <h2>联系</h2>
-        {site.contactEmails.map((email) => (
-          <p><a href={`mailto:${email}`}>{email}</a></p>
-        ))}
-      </section>
-
-      <span class="seal about__seal" aria-hidden="true">遥</span>
-    </div>
+    <section>
+      <h2><Icon name="mail" size={22} />联系我</h2>
+      {site.contactEmails.map(email => (
+        <p><a class="ink-link" href={`mailto:${email}`} data-ink>{email}</a></p>
+      ))}
+    </section>
   </article>
 </Site>
 
 <style>
-  .about {
-    padding-block: clamp(2.5rem, 7vh, 5rem) 0;
-  }
-
-  .about__head,
-  .about__body {
-    width: min(calc(100% - 2 * var(--gutter)), 38rem);
-    margin-inline: auto;
-  }
-
-  .about__meta {
+  .about { max-width: 38rem; padding-top: clamp(2rem, 5vw, 3.5rem); }
+  .about > p { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1.75rem; }
+  section { margin-top: 2rem; }
+  h2 {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.55rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.14em;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.45rem;
+    margin-bottom: 0.8rem;
   }
-
-  .about__year {
-    margin-left: auto;
-  }
-
-  .about__name {
-    margin-top: clamp(1.8rem, 5vh, 3rem);
-    font-size: clamp(6rem, 15vw, 10rem);
-    line-height: 1;
-    letter-spacing: 0.04em;
-  }
-
-  .about__en {
-    margin-top: 1.4rem;
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.42em;
-  }
-
-  .about__lede {
-    margin-top: clamp(1.6rem, 4vh, 2.4rem);
-    color: var(--ink-2);
-    font-size: var(--text-md);
-    line-height: 2.05;
-  }
-
-  .about__body {
-    margin-top: clamp(2.5rem, 6vh, 4rem);
-    padding-top: 2.4rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  .about__intro {
-    font-size: var(--text-base);
-    line-height: var(--leading-body);
-  }
-
-  .about__section {
-    margin-top: clamp(2.2rem, 5vh, 3rem);
-  }
-
-  .about__section h2 {
-    font-size: 1.35rem;
-    letter-spacing: 0.06em;
-  }
-
-  .about__section h2::before {
-    content: '';
-    display: inline-block;
-    width: 3px;
-    height: 3px;
-    margin-right: 0.55em;
-    background: var(--cinnabar);
-    vertical-align: 0.35em;
-  }
-
-  .about__section p {
-    margin-top: 0.7rem;
-    color: var(--ink-2);
-    font-size: var(--text-base);
-    line-height: var(--leading-body);
-  }
-
-  .about__section a {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.34em;
-    text-decoration-color: var(--rule-2);
-    transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
-  }
-
-  .about__section a:hover {
-    color: var(--cinnabar);
-    text-decoration-color: var(--cinnabar);
-  }
-
-  .about__seal {
-    margin-top: clamp(2.5rem, 6vh, 4rem);
-    pointer-events: none;
-  }
-
-  @media (max-width: 640px) {
-    .about__name {
-      font-size: 6rem;
-    }
-
-    .about__year {
-      margin-left: 0;
-    }
-  }
+  section:last-child a { font: var(--text-sm) var(--font-mono); }
+  a { color: var(--action); }
 </style>

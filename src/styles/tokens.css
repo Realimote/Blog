@@ -9,15 +9,15 @@
   --text-sm: 0.9375rem;
   --text-base: 1.125rem;
   --text-md: 1.1875rem;
-  --text-2xl: clamp(2.25rem, 4vw, 3.25rem);
-  --text-display: clamp(6.5rem, 19vw, 17.5rem);
+  --text-2xl: clamp(1.85rem, 4vw, 2.4rem);
+  --text-xl: clamp(1.4rem, 3vw, 1.65rem);
 
   --leading-body: 2;
   --leading-tight: 1.1;
 
   --space-4: 1rem;
 
-  --shell: 76rem;
+  --shell: 68rem;
   --gutter: clamp(1.25rem, 5vw, 5.5rem);
 
   --radius-sm: 3px;

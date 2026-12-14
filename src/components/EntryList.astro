@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { zhDate, zhIssue } from '@/lib/zh';
+import Icon from './Icon.astro';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
@@ -8,44 +8,43 @@ interface Props {
 }
 
 const { posts, searchable = false } = Astro.props;
+const Heading = searchable ? 'h2' : 'h3';
 ---
 
 <ol class="entries">
-  {posts.map((post) => (
+  {posts.map(({ id, data }) => (
     <li
       class="entry"
-      data-post-id={searchable ? post.id : undefined}
-      data-post-tags={searchable ? JSON.stringify(post.data.tags) : undefined}
+      data-post-id={searchable ? id : undefined}
+      data-category={searchable ? data.category : undefined}
+      data-post-tags={searchable ? JSON.stringify(data.tags) : undefined}
     >
-      <a href={`/blog/${post.id}/`} data-ink>
-        <span class="entry__no">{zhIssue(post.data.issue)}</span>
-        <span class="entry__title">{post.data.title}</span>
-        <span class="entry__date">{zhDate(post.data.pubDate)}</span>
-        <span class="entry__cat">{post.data.category}</span>
+      <a href={`/blog/${id}/`} data-ink>
+        <div class="entry__meta">
+          {searchable && <span class="entry__no">#{data.issue}</span>}
+          <time datetime={data.pubDate.toISOString()}><Icon name="calendar" size={15} />{data.pubDate.toISOString().slice(0, 10)}</time>
+          <span><Icon name="folder" size={16} />{data.category}</span>
+          <span><Icon name="clock" size={15} />{data.reading} 分钟</span>
+        </div>
+        <Heading class="entry__title">{data.title}</Heading>
+        <p class="entry__summary">{data.description}</p>
+        {searchable && <p class="entry__snippet" hidden></p>}
       </a>
     </li>
   ))}
 </ol>
 
 <style>
-  .entries {
+  .entry + .entry {
     border-top: 1px solid var(--rule);
   }
 
-  .entry {
-    border-bottom: 1px solid var(--rule);
-  }
-
   .entry > a {
+    display: block;
     position: relative;
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) 8rem 5.5rem;
-    align-items: baseline;
-    gap: clamp(1rem, 2.4vw, 2rem);
-    margin-inline: -0.9rem;
-    padding: 1.3rem 0.9rem;
-    border-radius: 6px;
+    padding-block: 1.5rem;
     isolation: isolate;
+    overflow-wrap: anywhere;
   }
 
   .entry > a::before {
@@ -53,7 +52,6 @@ const { posts, searchable = false } = Astro.props;
     position: absolute;
     inset: 0;
     z-index: -1;
-    border-radius: inherit;
     background: radial-gradient(14rem circle at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--wash), transparent 70%);
     opacity: 0;
     transition: opacity var(--dur) var(--ease);
@@ -64,56 +62,47 @@ const { posts, searchable = false } = Astro.props;
     opacity: 1;
   }
 
-  .entry__no {
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.1em;
-    transition: color var(--dur) var(--ease);
+  .entry__meta, .entry__meta > * {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
   }
 
-  .entry > a:hover .entry__no {
-    color: var(--cinnabar);
+  .entry__meta {
+    gap: 0.35rem 1.3rem;
+    flex-wrap: wrap;
+    color: var(--ink-3);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  time, .entry__no {
+    font: var(--text-xs) var(--font-mono);
   }
 
   .entry__title {
-    color: var(--ink);
-    font-size: var(--text-md);
-    line-height: 1.55;
+    margin: 0.55rem 0 0.4rem;
+    font-size: clamp(1.25rem, 2.1vw, 1.52rem);
+    line-height: 1.45;
+    text-wrap: balance;
+    transition: color var(--dur) var(--ease);
   }
 
-  .entry__date,
-  .entry__cat {
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    text-align: right;
+  .entry a:is(:hover, :focus-visible) .entry__title { color: var(--action); }
+
+  .entry__summary, .entry__snippet {
+    display: block;
+    color: var(--ink-2);
+    font-size: 1.025rem;
+    text-wrap: pretty;
+    line-height: 1.8;
   }
 
-  @media (max-width: 760px) {
-    .entry > a {
-      grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-      grid-template-areas:
-        'no title title'
-        'no date cat';
-      row-gap: 0.35rem;
-    }
+  .entry__summary:has(+ .entry__snippet:not([hidden])) { display: none; }
 
-    .entry__no {
-      grid-area: no;
-    }
-
-    .entry__title {
-      grid-area: title;
-      font-size: var(--text-base);
-    }
-
-    .entry__date {
-      grid-area: date;
-      text-align: left;
-    }
-
-    .entry__cat {
-      grid-area: cat;
-    }
+  @media (max-width: 600px) {
+    .entry > a { padding-block: 1.25rem; }
+    .entry__meta { gap: 0.35rem 0.8rem; font-size: var(--text-xs); }
+    .entry__summary { font-size: 1rem; }
   }
 </style>

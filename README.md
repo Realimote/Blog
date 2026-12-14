@@ -1,10 +1,10 @@
 # 知遥 / REALIMOTE
 
-> 一个个人开发者的案头。纸墨做底，玻璃做器。
+> 记录软件开发、Linux 桌面与日常工具。
 
 知遥的个人博客与样式演示。Astro 将 Markdown 生成静态页面。宣纸、青瓷、玄墨三套配色共用册页排版，浮动导航使用玻璃材质。[工程与设计约束](AGENTS.md)
 
-导航和设置浮层在 Chromium 中使用透光玻璃与 SVG 边缘折射，在 Firefox 和 Safari 中使用整块均匀磨砂。[液态玻璃实现](docs/tech-route.md#液态玻璃)
+滚过文章页头后，液态玻璃导航会收起。将指针移到标识上、用键盘聚焦标识或在触屏上轻点标识，即可展开。导航可放在顶部或底部，宽屏还可放在左右两侧。展开与收起用时 180 毫秒，开启「减少动态效果」后立即切换。[液态玻璃实现](docs/tech-route.md#液态玻璃)
 
 点击或轻触页面留白可触发鲸鱼彩蛋。首次是点阵，之后与代码文字交替。开启系统的「减少动态效果」时禁用。[彩蛋实现与调试](docs/tech-route.md#鲸鱼彩蛋)
 
@@ -17,35 +17,37 @@ npm ci
 npm run dev
 ```
 
-打开 `http://localhost:4321/`。提交前运行 `npm run check` 和 `npm run build`，再用 `npm run preview` 查看 `dist/` 中的静态产物。
+打开 `http://localhost:4321/`。提交前依次运行 `npm run check`、`npm run build` 和 `npm run check:search`，再用 `npm run preview` 查看 `dist/` 中的静态产物。
 
 | 页面 | 内容 |
 | --- | --- |
-| `/` | 扉页与最近日志 |
-| `/blog/` | 全部日志、关键词搜索与标签筛选 |
-| `/blog/<slug>/` | 文章、篇内目次和标签 |
-| `/rice/` | 案头与桌面配置 |
-| `/about/` | 自述与联系 |
-| 无效地址 | 404 与返回目次入口 |
+| `/` | 个人简介、最近文章、分类、标签与桌面概览 |
+| `/blog/` | 全部文章、关键词搜索、分类与标签筛选 |
+| `/blog/<slug>/` | 文章、可折叠目录和标签 |
+| `/rice/` | 桌面工具与配置文件 |
+| `/about/` | 个人介绍、项目与联系 |
+| 无效地址 | 404 与返回文章列表入口 |
 
-构建同时生成 `/sitemap.xml` 和 `/robots.txt`。
+构建同时生成 `/sitemap.xml`、`/robots.txt` 与文章摘要订阅源 `/rss.xml`。
+
+个人资料在 `src/data/site.ts`，头像使用 `public/avatar.webp`，桌面工具清单在 `src/data/desktop.ts`。
 
 ## 写作与上线
 
 - 文章写在 `src/content/posts/`。新增或修改文章后，运行 `npm run fonts` 并提交更新后的字体子集。[写作指南](docs/writing.md)
 - 运行 `npm run publish`，在 `http://127.0.0.1:4322/` 上传单篇 Markdown、编辑标签并推送到生产分支。[本地发布页](docs/writing.md#本地发布页)
-- 将生产分支接入 Cloudflare Pages，推送会触发静态构建和部署。[部署指南](docs/deploy.md)
+- 页面、组件、静态资源和文档改动通过 Git 提交。[推送到 GitHub](docs/deploy.md#手动推送到-github) 后，已接入生产分支的 Cloudflare Pages 会自动构建和部署。
 
 ## 项目目录
 
 ```text
 src/
-├── components/      导航与文章列表
+├── components/      导航、个人简介、桌面线稿、文章列表与鲸鱼彩蛋
 ├── content/posts/   Markdown 文章
-├── data/            站点信息与代码配色
+├── data/            站点信息、桌面工具清单与代码配色
 ├── layouts/         公共页面布局
 ├── lib/             文章字段、查询与日期格式
-├── pages/           页面、搜索索引与站点地图
+├── pages/           页面、搜索索引、RSS 订阅源与站点地图
 ├── scripts/         鲸鱼彩蛋适配与上游资源
 └── styles/          配色、字体、玻璃与正文样式
 scripts/

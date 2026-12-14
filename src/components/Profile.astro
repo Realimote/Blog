@@ -1,0 +1,114 @@
+---
+import Icon from './Icon.astro';
+import { site } from '@/data/site';
+
+interface Props {
+  volume?: string;
+}
+const { volume } = Astro.props;
+---
+<header class="profile">
+  <a class="avatar" href="/about/" aria-label="关于知遥">
+    <img src="/avatar.webp" width="128" height="128" alt="知遥的水墨头像" fetchpriority="high" />
+  </a>
+  <div class="profile__name">
+    <h1>{site.name}</h1>
+    <span>@{site.englishName}</span>
+    {volume && <small>第{volume}卷</small>}
+  </div>
+  <p>个人开发者，写代码，也折腾 Linux 桌面。</p>
+  <div class="contact">
+    <a href={site.github}><Icon name="github" />GitHub</a>
+    <a href={`mailto:${site.contactEmails[1]}`}><Icon name="mail" />邮箱</a>
+    <a href="/rss.xml"><Icon name="rss" />订阅</a>
+  </div>
+</header>
+
+<style>
+  .profile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.65rem clamp(1.3rem, 2.5vw, 2rem);
+    line-height: 1.55;
+  }
+
+  .avatar {
+    grid-row: span 3;
+    width: clamp(7rem, 11vw, 8.5rem);
+    padding: 4px;
+    border-radius: 50%;
+    border: 1px solid var(--rule-2);
+  }
+
+  .avatar img {
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+  }
+
+  .profile__name, .contact, .contact a {
+    display: flex;
+    align-items: center;
+  }
+
+  .profile__name {
+    gap: 1rem;
+    flex-wrap: wrap;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+  }
+
+  .profile__name span {
+    font-family: var(--font-mono);
+  }
+
+  h1 {
+    color: var(--ink);
+    font-size: clamp(2.4rem, 4vw, 3rem);
+    letter-spacing: 0.05em;
+  }
+
+  small {
+    border-left: 1px solid var(--rule-2);
+    padding-left: 1rem;
+    font-size: var(--text-xs);
+  }
+
+  p { color: var(--ink-2); text-wrap: balance; }
+
+  .contact {
+    gap: 1.6rem;
+    font-size: var(--text-sm);
+  }
+
+  .contact a {
+    gap: 0.45rem;
+    min-height: 2rem;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .contact a:hover {
+    color: var(--action);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 600px) {
+    .profile {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.45rem 1rem;
+    }
+    .avatar { width: clamp(4.5rem, 20vw, 6rem); grid-row: span 2; padding: 2px; }
+    .profile__name { gap: 0.3rem 0.6rem; font-size: var(--text-xs); }
+    h1 { font-size: 1.9rem; }
+    small { padding-left: 0.6rem; }
+    p { font-size: 1rem; }
+    .contact { grid-column: 1 / -1; margin-top: 0.4rem; gap: 1.35rem; }
+  }
+
+  @media (max-width: 374px) {
+    .profile__name { column-gap: 0.45rem; }
+    small { border: 0; padding: 0; }
+  }
+</style>

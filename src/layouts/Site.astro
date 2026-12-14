@@ -6,7 +6,7 @@ import '@/styles/glass.css';
 import HomeWhale from '@/components/HomeWhale.astro';
 import Nav from '@/components/Nav.astro';
 import { site } from '@/data/site';
-import { zhYear } from '@/lib/zh';
+import Icon from '@/components/Icon.astro';
 
 interface Props {
   title?: string;
@@ -25,7 +25,7 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
-const year = zhYear(new Date().getFullYear());
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -36,6 +36,7 @@ const year = zhYear(new Date().getFullYear());
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.author} />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/seal.svg" type="image/svg+xml" />
@@ -145,11 +146,11 @@ const year = zhYear(new Date().getFullYear());
 
     <footer class="colophon">
       <div class="shell colophon__inner">
-        <p class="colophon__brand">知遥 <span>REALIMOTE</span></p>
-        <nav class="colophon__nav" aria-label="页脚">
-          <a href="/about/">自述</a>
+        <p>© {year} {site.name} · {site.englishName}</p>
+        <nav aria-label="页脚">
+          <a href="/rss.xml"><Icon name="rss" size={15} />订阅</a>
+          <a href="#"><Icon name="up" size={16} />回到顶部</a>
         </nav>
-        <p>{year}</p>
       </div>
     </footer>
 
@@ -215,47 +216,24 @@ const year = zhYear(new Date().getFullYear());
     </script>
 
     <style>
-      .colophon {
-        margin-top: clamp(2rem, 6vw, 4rem);
-        border-top: 1px solid var(--rule);
+      .colophon { margin-top: clamp(2.2rem, 5vw, 4rem); }
+      .colophon__inner, .colophon nav, .colophon a {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
       }
 
       .colophon__inner {
-        display: flex;
-        align-items: baseline;
+        flex-wrap: wrap;
         justify-content: space-between;
-        gap: 1rem;
         padding-block: 1.4rem 2.2rem;
+        border-top: 1px solid var(--rule);
         color: var(--ink-3);
-        font-size: var(--text-xs);
-        letter-spacing: 0.12em;
+        font-size: 0.875rem;
       }
 
-      .colophon__brand {
-        color: var(--ink);
-        letter-spacing: 0.14em;
-      }
-
-      .colophon__brand span {
-        margin-left: 0.7em;
-        color: var(--ink-3);
-        font-size: 0.9em;
-        letter-spacing: 0.3em;
-      }
-
-      .colophon__nav a {
-        transition: color var(--dur) var(--ease);
-      }
-
-      .colophon__nav a:hover {
-        color: var(--ink);
-      }
-
-      @media (max-width: 560px) {
-        .colophon__inner {
-          flex-wrap: wrap;
-        }
-      }
+      .colophon nav { gap: 1.25rem; }
+      .colophon a:hover { color: var(--action); }
     </style>
 
     <HomeWhale />

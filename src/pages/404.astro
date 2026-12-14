@@ -1,78 +1,20 @@
 ---
 import Site from '@/layouts/Site.astro';
-import { getPublishedPosts } from '@/lib/posts';
-import { zhIssue } from '@/lib/zh';
-
-const posts = await getPublishedPosts();
-const volume = posts[0] ? zhIssue(posts[0].data.issue) : '一';
+import Icon from '@/components/Icon.astro';
 ---
 
-<Site
-  title="阙 · 知遥"
-  description="这一页不在卷中。也许它去了很远的地方。"
-  noindex
->
+<Site title="404 · 页面未找到 · 知遥" description="这一页不在卷中。" noindex>
   <section class="missing shell">
-    <p class="missing__meta">
-      <span>第{volume}卷</span>
-      <span>四〇四</span>
-    </p>
-
-    <div class="missing__main">
-      <h1 class="missing__title">阙</h1>
-      <p class="missing__note">这一页不在卷中。<br />也许它去了很远的地方。</p>
-      <a class="ink-link missing__link" href="/blog/" data-ink>回目次</a>
-      <span class="seal missing__seal" aria-hidden="true">遥</span>
-    </div>
+    <h1>404</h1>
+    <p>这一页不在卷中。</p>
+    <a href="/blog/">返回文章列表 <Icon name="arrow" /></a>
   </section>
 </Site>
 
 <style>
-  .missing {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    min-height: calc(100vh - 4.5rem);
-    min-height: calc(100svh - 4.5rem);
-    padding-block: clamp(2rem, 5vh, 3.5rem);
-  }
-
-  .missing__meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.85rem;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    letter-spacing: 0.14em;
-  }
-
-  .missing__main {
-    align-self: center;
-    padding-block: 2rem;
-    text-align: center;
-  }
-
-  .missing__title {
-    font-size: clamp(10rem, 26vw, 20rem);
-    line-height: 1;
-    letter-spacing: 0.02em;
-  }
-
-  .missing__note {
-    margin-top: clamp(1.5rem, 4vh, 2.5rem);
-    color: var(--ink-2);
-    font-size: var(--text-base);
-    line-height: 2;
-  }
-
-  .missing__link {
-    margin-top: 1.8rem;
-    font-size: var(--text-sm);
-  }
-
-  .missing__seal {
-    margin: 2.5rem auto 0;
-    pointer-events: none;
-  }
+  .missing { text-align: center; padding-block: clamp(4rem, 14vh, 10rem); }
+  h1 { font: clamp(4rem, 10vw, 6rem) var(--font-mono); color: var(--cinnabar); }
+  p { font-size: var(--text-xl); margin-block: 0.5rem 1rem; }
+  a { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--action); }
+  a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
 </style>
