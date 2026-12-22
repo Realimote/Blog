@@ -20,11 +20,18 @@
    | 项目根目录 | 仓库根目录 |
    | 构建命令 | `npm run build` |
    | 输出目录 | `dist` |
-   | `SITE_URL` | 实际使用的公开地址，如 `https://realimote.com` |
+   | `SITE_URL` | `https://realimote.top`，也可留空不设置此变量，使用代码中的默认值 |
 
-4. 如需自定义域名，在 Pages 项目中添加域名并完成验证，然后将生产环境的 `SITE_URL` 更新为该地址并重新部署。默认地址定义在 `src/data/site.ts`，`SITE_URL` 会覆盖它，并用于 canonical、站点地图和 RSS 原文链接。
+4. 先通过 Pages 分配的 `pages.dev` 地址检查部署结果，再按下文绑定正式域名。构建时若已设置 `SITE_URL`，它会覆盖 `src/data/site.ts` 的默认值。修改环境变量后重新部署，检查 canonical、站点地图、robots.txt 和 RSS 原文链接。
 
 Cloudflare Pages 可从 `.nvmrc` 读取 Node 版本。如果构建日志显示了其他版本，核对 `NODE_VERSION` 是否覆盖了版本文件，必要时将它设为 `22.23.4`。[Cloudflare 构建环境](https://developers.cloudflare.com/pages/configuration/build-image/)
+
+## 绑定 realimote.top
+
+1. 在阿里云域名控制台确认 `realimote.top` 的域名持有者实名认证已通过。域名继续在阿里云续费。
+2. 在托管 Pages 项目的 Cloudflare 账户中添加 `realimote.top`，核对现有 DNS 记录，特别是邮箱的 MX 和 TXT 记录。若已启用 DNSSEC，按 [Cloudflare 接入指南](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/) 处理原有签名。
+3. 在阿里云域名管理中将 DNS 服务器改为 Cloudflare 分配给该域名的名称服务器。等待 Cloudflare 显示域名已激活。
+4. 在 Pages 项目的 **Custom domains** 中添加 `realimote.top`，确认 DNS 记录。证书生效后访问 [博客首页](https://realimote.top/) 并检查 HTTPS。[Cloudflare 自定义域名指南](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 
 ## 手动推送到 GitHub
 
