@@ -8,6 +8,8 @@
 
 点击或轻触页面留白可触发鲸鱼彩蛋。首次是点阵，之后与代码文字交替。开启系统的「减少动态效果」时禁用。[彩蛋实现与调试](docs/tech-route.md#鲸鱼彩蛋)
 
+博客的正式地址是 [blog.realimote.top](https://blog.realimote.top/)，文章列表位于 [/blog/](https://blog.realimote.top/blog/)。[通信工程 Wiki](https://wiki.realimote.top/) 使用独立的仓库和 Pages 项目。[部署与域名绑定](docs/deploy.md)
+
 ## 本地开发
 
 需要 Node.js 22.23.4 或更高版本。`.nvmrc` 记录了项目使用的版本。

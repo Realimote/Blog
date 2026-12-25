@@ -48,4 +48,4 @@
 - 字体生成脚本在 `scripts/fonts/`。文楷扫描站点与发布页文本，Maple Mono 扫描文章代码。新增或修改文章后运行 `npm run fonts`，刷新 Git 中的子集。
 - 验收运行 `npm run check` 和 `npm run build`，检查六类公开页面、手机布局、字体与减少动态效果设置。公开页面 JavaScript 预算小于 30 KB，首屏字体预算不超过 400 KB。
 
-开源前仍需确认代码许可与正式域名。早期对其他博客架构的调研记录可在 Git 提交 `ec3cd05` 中查阅。
+博客的正式域名为 `blog.realimote.top`，详见[部署指南](deploy.md)。开源前仍需确认代码许可。早期对其他博客架构的调研记录可在 Git 提交 `ec3cd05` 中查阅。

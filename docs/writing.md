@@ -1,6 +1,6 @@
 # 写文章
 
-在 `src/content/posts/` 新建 Markdown 文件。文件名用小写英文字母、数字和连字符。`my-new-post.md` 的发布地址为 `/blog/my-new-post/`。
+在 `src/content/posts/` 新建 Markdown 文件。文件名用小写英文字母、数字和连字符。`my-new-post.md` 的发布地址为 `https://blog.realimote.top/blog/my-new-post/`。
 
 ## 文章模板
 
@@ -57,7 +57,7 @@ npm run publish
 | --- | --- |
 | `PUBLISH_REMOTE`、`PUBLISH_BRANCH` | 指定 Git 远端和生产分支，默认为 `origin`、`main`。 |
 | `PUBLISH_PORT` | 本地发布页端口，默认 `4322`。 |
-| `SITE_URL` | 公开站点地址，用于生成发布后的文章链接。 |
+| `SITE_URL` | 默认使用 `https://blog.realimote.top` 生成文章链接。如需覆盖，请与博客 Pages 项目的生产配置保持一致。 |
 | `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_PAGES_PROJECT`、`CLOUDFLARE_API_TOKEN` | 三项一起设置可回读部署。令牌使用 `Pages Read` 权限，放在本机启动环境中。 |
 
 创建只读令牌的步骤见 [Cloudflare Pages API 文档](https://developers.cloudflare.com/pages/configuration/api/)。
